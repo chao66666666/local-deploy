@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MsixPackagingToolTemplate
+    xmlns="http://schemas.microsoft.com/msix/packaging/msixpackagingtool/template/2022">
+    <Settings
+        AllowTelemetry="false"
+        ApplyACLsToPackageFiles="true"
+        GenerateCommandLineFile="true"
+        AllowPromptForPassword="false">
+    </Settings>
+    <Installer
+        Path="local-deploy.exe"
+        Arguments=""
+        InstallLocation="C:\Program Files\LocalDeploy\LocalDeploy">
+    </Installer>
+    <PackageInformation
+        PackageName="LocalDeploy"
+        PackageDisplayName="LocalDeploy"
+        PublisherName="CN=LocalDeploy"
+        PublisherDisplayName="LocalDeploy"
+        Version="1.0.0.0"
+        PackageDescription="本地项目一键部署工具">
+        <Capabilities>
+            <Capability Name="runFullTrust" />
+            
+        </Capabilities>
+        <Applications>
+            <Application
+                Id="com.localdeploy.app"
+                Description="本地项目一键部署工具"
+                DisplayName="LocalDeploy"
+                ExecutableName="local-deploy.exe"
+                EntryPoint="Windows.FullTrustApplication">
+                
+            </Application>
+        </Applications>
+        <Resources>
+            <Resource Language="en-us" />
+        </Resources>
+        <Dependencies>
+            <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.19041.0" />
+        </Dependencies>
+        <Properties>
+            <Framework>false</Framework>
+            <DisplayName>LocalDeploy</DisplayName>
+            <PublisherDisplayName>LocalDeploy</PublisherDisplayName>
+            <Description>本地项目一键部署工具</Description>
+            <Logo>Assets\AppIcon.png</Logo>
+        </Properties>
+    </PackageInformation>
+    <SaveLocation PackagePath="local-deploy.msix" />
+    <PackageIntegrity>
+        <CertificatePath></CertificatePath>
+    </PackageIntegrity>
+</MsixPackagingToolTemplate>

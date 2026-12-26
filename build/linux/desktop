@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=LocalDeploy
+Comment=本地项目一键部署工具
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/local-deploy.exe %u
+Terminal=false
+Type=Application
+Icon=local-deploy.exe
+Categories=Utility;
+StartupWMClass=local-deploy.exe
+
+ 
