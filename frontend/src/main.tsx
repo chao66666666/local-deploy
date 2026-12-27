@@ -1,3 +1,5 @@
+// Author: zhangmengchao
+
 import { createRoot } from "react-dom/client";
 import { App as AntdApp, ConfigProvider } from "antd";
 import zhCN from "antd/locale/zh_CN";
@@ -22,8 +24,10 @@ if (rootEl) {
           colorError: "#ff3b30",
           colorText: "#1d1d1f",
           colorTextSecondary: "#6e6e73",
-          colorBgLayout: "#f5f5f7",
-          borderRadius: 10,
+          colorBgLayout: "transparent",
+          colorBgContainer: "rgba(255,255,255,0.5)",
+          colorBgElevated: "rgba(255,255,255,0.88)",
+          borderRadius: 12,
           fontSize: 13.5,
           fontFamily:
             '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
@@ -36,15 +40,19 @@ if (rootEl) {
             dangerShadow: "none",
           },
           Card: {
-            borderRadiusLG: 16,
-            headerBg: "#ffffff",
+            borderRadiusLG: 22,
+            headerBg: "transparent",
             headerFontSize: 14.5,
           },
           Table: {
-            headerBg: "#fafafc",
-            headerColor: "#6e6e73",
-            rowHoverBg: "rgba(0,113,227,0.03)",
-            borderColor: "rgba(0,0,0,0.05)",
+            headerBg: "rgba(255,255,255,0.32)",
+            headerColor: "#52525b",
+            rowHoverBg: "rgba(255,255,255,0.46)",
+            borderColor: "rgba(90,100,140,0.08)",
+          },
+          Modal: {
+            contentBg: "rgba(255,255,255,0.86)",
+            headerBg: "transparent",
           },
           Tabs: {
             itemSelectedColor: "#0071e3",
@@ -55,7 +63,7 @@ if (rootEl) {
             itemBg: "transparent",
           },
           Drawer: {
-            colorBgElevated: "#ffffff",
+            colorBgElevated: "rgba(247,249,255,0.86)",
           },
         },
       }}

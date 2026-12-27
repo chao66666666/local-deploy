@@ -13,6 +13,7 @@
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File scripts\package-nsis.ps1 -InstallScope machine
 #>
+# Author: zhangmengchao
 param(
     [ValidateSet("user", "machine")]
     [string]$InstallScope = "user"

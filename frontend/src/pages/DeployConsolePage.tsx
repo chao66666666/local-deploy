@@ -1,3 +1,5 @@
+// Author: zhangmengchao
+
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   App,
@@ -35,6 +37,7 @@ import { useDeployContext } from "../contexts/DeployContext";
 import { formatBytes, formatDurationMs, formatSpeed, formatTimeShort, getStatusMeta, triggerTypeLabel } from "../utils/format";
 import type { LogLineView } from "../types";
 import { LogConsole } from "../components/LogConsole";
+import { HelpTip } from "../components/HelpTip";
 
 export const DeployConsolePage: React.FC = () => {
   const { message } = App.useApp();
@@ -302,9 +305,9 @@ export const DeployConsolePage: React.FC = () => {
   return (
     <div className="page-wrap" style={{ height: "calc(100vh - 132px)", display: "flex", flexDirection: "column" }}>
       <div className="page-header" style={{ marginBottom: 16, flexShrink: 0 }}>
-        <div>
+        <div className="page-title-row">
           <h1 className="page-title">部署控制台</h1>
-          <p className="page-subtitle">实时查看每条流水线的步骤进度、上传速度与终端日志；支持中途取消与停止日志观察。</p>
+          <HelpTip title="实时查看每条流水线的步骤进度、上传速度与终端日志；支持中途取消与停止日志观察。" />
         </div>
       </div>
 
@@ -350,7 +353,7 @@ export const DeployConsolePage: React.FC = () => {
                     onClick={() => selectTask(t.taskId)}
                     style={{
                       padding: "10px 12px", borderRadius: 10, cursor: "pointer", marginBottom: 4,
-                      background: active ? "rgba(0,113,227,0.1)" : "#fff",
+                      background: active ? "rgba(0,113,227,0.12)" : "var(--lg-subcard-bg)",
                       border: `1px solid ${active ? "rgba(0,113,227,0.3)" : "rgba(0,0,0,0.05)"}`,
                     }}
                   >
@@ -465,7 +468,7 @@ export const DeployConsolePage: React.FC = () => {
                             onClick={() => setStepFilter(selected ? null : idx)}
                             style={{
                               display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", borderRadius: 12,
-                              background: selected ? "rgba(0,113,227,0.1)" : st === "skipped" ? "#fafafc" : "#f8f9fb",
+                              background: selected ? "rgba(0,113,227,0.12)" : st === "skipped" ? "rgba(255,255,255,0.24)" : "rgba(255,255,255,0.42)",
                               border: `1.5px solid ${selected ? "#0071e3" : "rgba(0,0,0,0.06)"}`,
                               cursor: "pointer", flexShrink: 0, minWidth: 130, maxWidth: 230,
                               transition: "all 0.2s ease",
@@ -494,7 +497,7 @@ export const DeployConsolePage: React.FC = () => {
                 ) : null}
 
                 {showProgressBar && progress && (
-                  <div style={{ marginTop: 12, background: "#f5f5f7", borderRadius: 10, padding: "10px 14px" }}>
+                  <div style={{ marginTop: 12, background: "var(--lg-inset-bg)", borderRadius: 12, padding: "10px 14px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#1d1d1f", marginBottom: 4 }}>
                       <span>正在上传：{progress.fileName}</span>
                       <span>{formatBytes(progress.uploadedBytes)} / {formatBytes(progress.totalBytes)} · {formatSpeed(progress.speedBps)}</span>

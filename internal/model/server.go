@@ -1,3 +1,5 @@
+// Author: zhangmengchao
+
 package model
 
 // Server 数据库实体，密码相关字段存 DPAPI 密文。

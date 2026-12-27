@@ -1,7 +1,8 @@
+// Author: zhangmengchao
+
 import React, { useState } from "react";
 import {
   App,
-  Alert,
   Button,
   Col,
   Divider,
@@ -29,6 +30,7 @@ import type { Step } from "../../bindings/local-deploy/internal/model";
 import { api } from "../api";
 import { buildSpringBootScript, STEP_TYPE_META, TEMPLATE_VARS } from "../utils/stepFactory";
 import { RemoteDirPickerModal } from "./RemoteDirPickerModal";
+import { HelpTip } from "./HelpTip";
 
 interface StepFieldsProps {
   step: Step;
@@ -41,9 +43,10 @@ const VarHintBar: React.FC = () => {
   const { message } = App.useApp();
   return (
     <div style={{ background: "rgba(0,113,227,0.04)", borderRadius: 10, padding: "8px 10px", marginBottom: 12 }}>
-      <div style={{ fontSize: 12, color: "#6e6e73", marginBottom: 4 }}>
-        <FunctionOutlined style={{ marginRight: 5 }} />
-        可用变量（点击复制，粘贴到命令/路径/脚本中自动替换；bash 自身变量如 {"${HOME}"} 不受影响）：
+      <div style={{ fontSize: 12, color: "#6e6e73", marginBottom: 4, display: "flex", alignItems: "center", gap: 5 }}>
+        <FunctionOutlined />
+        <span>可用变量</span>
+        <HelpTip title="点击变量即可复制，粘贴到命令/路径/脚本中会自动替换；bash 自身变量如 ${HOME} 不受影响。" />
       </div>
       <div>
         {TEMPLATE_VARS.map((v) => (
@@ -120,12 +123,8 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
       {step.type === "local_cmd" && step.local && (
         <Form layout="vertical" size="middle">
           <Form.Item
-            label={
-              <span>
-                执行命令
-                {packageScripts.length > 0 && <span style={{ fontWeight: 400, color: "#86868b", marginLeft: 8, fontSize: 12 }}>（已读取 package.json，可下拉选择或直接输入）</span>}
-              </span>
-            }
+            label="执行命令"
+            tooltip={packageScripts.length > 0 ? "已读取 package.json，可点击下方脚本快速填入，也可直接输入命令" : undefined}
           >
             <Input.TextArea
               rows={3}
@@ -178,7 +177,10 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
           <Form.Item
             label={
               <div style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span>打包项 items（相对项目目录或绝对路径，回车添加多个）</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <span>打包项 items</span>
+                  <HelpTip title="相对项目目录或绝对路径，输入后回车可添加多个。选择文件夹（如 dist 或 .）会把文件夹里面的内容放到压缩包根目录，解压后不会多套一层目录。" />
+                </span>
                 <Space size={6}>
                   <Button size="small" icon={<PlusOutlined />} onClick={() => handlePickPkgItems(false)}>添加文件</Button>
                   <Button size="small" icon={<FolderOutlined />} onClick={() => handlePickPkgItems(true)}>添加文件夹</Button>
@@ -194,12 +196,10 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
               placeholder="输入后回车，如 target/*.jar、dist、index.html 或 ."
               style={{ width: "100%" }}
             />
-            <div style={{ fontSize: 12, color: "#6e6e73", marginTop: 6, lineHeight: 1.5 }}>
-              平铺规则：选文件夹（如 <code>dist</code> 或 <code>.</code>）会把文件夹<strong>里面的内容</strong>放到压缩包根下（解压后不会多套一层 dist 目录）。
-            </div>
           </Form.Item>
           <Form.Item
-            label="排除规则 excludes（排除虚拟环境、缓存等目录，支持通配符）"
+            label="排除规则 excludes"
+            tooltip="排除虚拟环境、缓存等目录，支持通配符"
             extra={
               <div style={{ marginTop: 4 }}>
                 <span style={{ fontSize: 12, color: "#86868b", marginRight: 6 }}>快捷添加：</span>
@@ -226,7 +226,16 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
           </Form.Item>
           <Row gutter={12}>
             <Col span={13}>
-              <Form.Item label="打包模式">
+              <Form.Item
+                label="打包模式"
+                tooltip={
+                  step.pkg.mode === "archive"
+                    ? "始终打成 .tar.gz 压缩包（适合 dist 目录、Python 项目多文件上传后远端解压）。"
+                    : step.pkg.mode === "auto"
+                      ? "若只匹配到 1 个文件（如 jar/index.html）则免压缩直接上传；多个文件或目录则自动打 .tar.gz。"
+                      : "必须恰好 1 个文件，原样上传绝不压缩。"
+                }
+              >
                 <Radio.Group
                   value={step.pkg.mode}
                   onChange={(e) => updateStep({ pkg: { ...step.pkg!, mode: e.target.value } })}
@@ -238,15 +247,10 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
                     { value: "raw", label: "raw 原文件" },
                   ]}
                 />
-                <div style={{ fontSize: 12, color: "#6e6e73", marginTop: 6 }}>
-                  {step.pkg.mode === "archive" && "始终打成 .tar.gz 压缩包（适合 dist 目录、Python 项目多文件上传后远端解压）。"}
-                  {step.pkg.mode === "auto" && "若只匹配到 1 个文件（如 jar/index.html）则免压缩直接上传；多个文件或目录则自动打 .tar.gz。"}
-                  {step.pkg.mode === "raw" && "必须恰好 1 个文件，原样上传绝不压缩。"}
-                </div>
               </Form.Item>
             </Col>
             <Col span={11}>
-              <Form.Item label="压缩包文件名（留空自动命名）">
+              <Form.Item label="压缩包文件名" tooltip="留空自动命名">
                 <Input value={step.pkg.archiveName} onChange={(e) => updateStep({ pkg: { ...step.pkg!, archiveName: e.target.value } })} placeholder="${projectName}-${timestamp}.tar.gz" />
               </Form.Item>
             </Col>
@@ -256,7 +260,7 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
 
       {step.type === "upload" && step.upload && (
         <Form layout="vertical" size="middle">
-          <Form.Item label="上传源文件路径 source（默认取上一步打包结果 ${artifactPath}）">
+          <Form.Item label="上传源文件路径 source" tooltip="默认取上一步打包结果 ${artifactPath}">
             <Space.Compact style={{ width: "100%" }}>
               <Input value={step.upload.source} onChange={(e) => updateStep({ upload: { ...step.upload!, source: e.target.value } })} placeholder="${artifactPath}" />
               <Button icon={<FolderOpenOutlined />} onClick={handlePickSourceFile}>选择文件</Button>
@@ -264,7 +268,10 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
           </Form.Item>
           <Row gutter={12}>
             <Col span={14}>
-              <Form.Item label="服务器目标目录 remoteDir">
+              <Form.Item
+                label="服务器目标目录 remoteDir"
+                tooltip="安全落位机制：文件先上传到服务器 /tmp 暂存目录，落位时才原子替换或解压，不会在传输中途损坏线上程序。备份存放在站点目录外的 .local-deploy-backups 目录，可在部署历史中一键回滚。"
+              >
                 <Space.Compact style={{ width: "100%" }}>
                   <Input value={step.upload.remoteDir} onChange={(e) => updateStep({ upload: { ...step.upload!, remoteDir: e.target.value } })} placeholder="${targetDir}" />
                   <Button onClick={() => setRemotePickerOpen(true)}>浏览服务器</Button>
@@ -272,12 +279,12 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
               </Form.Item>
             </Col>
             <Col span={10}>
-              <Form.Item label="目标文件名 remoteName（留空保持原名）">
+              <Form.Item label="目标文件名 remoteName" tooltip="留空保持原名">
                 <Input value={step.upload.remoteName} onChange={(e) => updateStep({ upload: { ...step.upload!, remoteName: e.target.value } })} placeholder="如 index.html（可填任意名重命名）" />
               </Form.Item>
             </Col>
           </Row>
-          <div style={{ background: "#f5f5f7", borderRadius: 12, padding: "12px 14px", marginBottom: 12 }}>
+          <div style={{ background: "var(--lg-inset-bg)", border: "1px solid rgba(255,255,255,0.5)", borderRadius: 14, padding: "12px 14px", marginBottom: 12 }}>
             <Row gutter={[16, 12]}>
               <Col span={8}>
                 <Space direction="vertical" size={2}>
@@ -295,7 +302,7 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
                 <Space direction="vertical" size={2}>
                   <Switch checked={step.upload.cleanTarget} onChange={(v) => updateStep({ upload: { ...step.upload!, cleanTarget: v } })} />
                   <Tooltip title="先把原目录整体移入站点外的安全备份目录，再写入新文件，可自动清理旧 hash 文件并支持完全回滚">
-                    <Typography.Text strong style={{ fontSize: 12.5, borderBottom: "1px dashed #86868b" }}>清空替换（先移入备份）</Typography.Text>
+                    <Typography.Text strong style={{ fontSize: 12.5 }}>清空替换</Typography.Text>
                   </Tooltip>
                 </Space>
               </Col>
@@ -303,33 +310,28 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
                 <Space direction="vertical" size={2}>
                   <Switch checked={step.upload.useSudo} onChange={(v) => updateStep({ upload: { ...step.upload!, useSudo: v } })} />
                   <Tooltip title="/usr/share/nginx/html 或 /opt 等普通用户无写权限的目录开启此选项，使用 sudo 密码（未单独设置则用登录密码）">
-                    <Typography.Text strong style={{ fontSize: 12.5, borderBottom: "1px dashed #86868b" }}>使用 sudo 提权</Typography.Text>
+                    <Typography.Text strong style={{ fontSize: 12.5 }}>使用 sudo 提权</Typography.Text>
                   </Tooltip>
                 </Space>
               </Col>
               <Col span={16}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10, height: "100%" }}>
-                  <span style={{ fontSize: 13 }}>最多保留备份份数：</span>
+                  <span style={{ fontSize: 13 }}>保留备份份数：</span>
                   <InputNumber min={1} max={100} value={step.upload.keepBackups} onChange={(v) => updateStep({ upload: { ...step.upload!, keepBackups: v ?? 5 } })} />
-                  <span style={{ fontSize: 12, color: "#86868b" }}>超出后自动清理最旧备份</span>
+                  <HelpTip title="超出设定份数后，自动清理最旧的备份" />
                 </div>
               </Col>
             </Row>
           </div>
-          <Alert
-            type="info"
-            showIcon
-            message="安全落位机制"
-            description="文件先上传到服务器 /tmp 暂存目录，落位时才原子替换或解压，不会在传输中途损坏线上运行的程序。备份存放在站点目录之外的 .local-deploy-backups 目录，可在部署历史中一键回滚。"
-            style={{ borderRadius: 10 }}
-          />
+
         </Form>
       )}
 
       {step.type === "remote_cmd" && step.remote && (
         <Form layout="vertical" size="middle">
           <Form.Item
-            label="Shell 脚本内容（支持多行 bash 命令，或一行 sh /path/to/xxx.sh 调用服务器已有脚本）"
+            label="Shell 脚本内容"
+            tooltip="支持多行 bash 命令，或一行 sh /path/to/xxx.sh 调用服务器已有脚本"
             extra={
               <Space style={{ marginTop: 4 }}>
                 <Button size="small" icon={<RocketOutlined />} onClick={() => setScriptGenOpen(true)}>SpringBoot 重启脚本生成器</Button>
@@ -354,7 +356,7 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
           </Form.Item>
           <Row gutter={12}>
             <Col span={10}>
-              <Form.Item label="脚本执行工作目录（留空不切换目录）">
+              <Form.Item label="脚本执行工作目录" tooltip="留空不切换目录">
                 <Input value={step.remote.workDir} onChange={(e) => updateStep({ remote: { ...step.remote!, workDir: e.target.value } })} placeholder="如 ${targetDir}" />
               </Form.Item>
             </Col>
@@ -364,10 +366,9 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
               </Form.Item>
             </Col>
             <Col span={7}>
-              <Form.Item label="使用 sudo 提权执行">
+              <Form.Item label="使用 sudo 提权执行" tooltip="需要 root 权限时开启">
                 <div style={{ height: 32, display: "flex", alignItems: "center" }}>
                   <Switch checked={step.remote.useSudo} onChange={(v) => updateStep({ remote: { ...step.remote!, useSudo: v } })} />
-                  <span style={{ marginLeft: 8, fontSize: 12, color: "#6e6e73" }}>需要 root 权限时开启</span>
                 </div>
               </Form.Item>
             </Col>
@@ -396,7 +397,8 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
           <Row gutter={12}>
             <Col span={10}>
               <Form.Item
-                label="观察时长（秒，0 表示持续追踪直到手动停止）"
+                label="观察时长（秒）"
+                tooltip="0 表示持续追踪，直到手动停止"
                 extra={
                   <Space size={4} style={{ marginTop: 4 }}>
                     {[30, 60, 120, 0].map((sec) => (
@@ -411,7 +413,7 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
               </Form.Item>
             </Col>
             <Col span={14}>
-              <Form.Item label="失败关键字检测（选填）" tooltip="观察期内只要日志出现该关键字，立即判定部署失败并结束任务，无需干等时长结束">
+              <Form.Item label="失败关键字检测" tooltip="观察期内只要日志出现该关键字，立即判定部署失败并结束任务，无需干等时长结束">
                 <Input value={step.tail.failOnPattern} onChange={(e) => updateStep({ tail: { ...step.tail!, failOnPattern: e.target.value } })} placeholder="例如：APPLICATION FAILED TO START" />
               </Form.Item>
             </Col>
@@ -431,7 +433,7 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
             onChange={(v) => updateStep({ continueOnError: v })}
           />
           <Tooltip title="开启后，该步骤报错不会中断整条流水线，后续步骤仍会继续执行">
-            <span style={{ fontSize: 12.5, color: "#6e6e73", borderBottom: "1px dashed #86868b" }}>失败后继续执行下一步</span>
+            <span style={{ fontSize: 12.5, color: "#6e6e73" }}>失败后继续执行下一步</span>
           </Tooltip>
         </Space>
       </Space>
@@ -455,7 +457,12 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
 
       {/* SpringBoot 重启脚本生成器弹窗 */}
       <Modal
-        title="生成 SpringBoot 标准重启脚本"
+        title={
+          <Space size={6}>
+            <span>生成 SpringBoot 标准重启脚本</span>
+            <HelpTip title="生成脚本包含：读取 PID 文件/pgrep 查旧进程 → 优雅停止并兜底强杀 → nohup 后台启动 → 写入 PID → 等待 8 秒存活自检。引用 ${targetDir}、${artifactName}、${logFile} 自动适配项目配置。" />
+          </Space>
+        }
         open={scriptGenOpen}
         width={540}
         onCancel={() => setScriptGenOpen(false)}
@@ -475,10 +482,9 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
           <Form.Item label="Spring Profile 环境">
             <Input value={profile} onChange={(e) => setProfile(e.target.value)} placeholder="prod" />
           </Form.Item>
-          <Form.Item label="应用额外启动参数（选填）">
+          <Form.Item label="应用额外启动参数" tooltip="选填">
             <Input value={extraArgs} onChange={(e) => setExtraArgs(e.target.value)} placeholder="--server.port=8080" />
           </Form.Item>
-          <Alert type="info" showIcon message="生成脚本包含：读取 PID 文件/pgrep 查旧进程 → 优雅停止并兜底强杀 → nohup 后台启动 → 写入 PID → 等待 8 秒存活自检。引用 ${targetDir}、${artifactName}、${logFile} 自动适配项目配置。" style={{ borderRadius: 10 }} />
         </Form>
       </Modal>
     </div>

@@ -1,3 +1,5 @@
+// Author: zhangmengchao
+
 import React, { useEffect, useState } from "react";
 import {
   Alert,
@@ -23,6 +25,7 @@ import {
 import type { RemoteDirEntry, ServerDTO } from "../../bindings/local-deploy/internal/model";
 import { api } from "../api";
 import { formatBytes, joinPosix, parentPosixPath } from "../utils/format";
+import { HelpTip } from "./HelpTip";
 
 interface RemoteDirPickerModalProps {
   open: boolean;
@@ -204,7 +207,7 @@ export const RemoteDirPickerModal: React.FC<RemoteDirPickerModalProps> = ({
           </div>
 
           {creating && (
-            <div style={{ display: "flex", gap: 8, marginBottom: 10, padding: 10, background: "#f5f5f7", borderRadius: 10 }}>
+            <div style={{ display: "flex", gap: 8, marginBottom: 10, padding: 10, background: "var(--lg-inset-bg)", borderRadius: 12 }}>
               <Input
                 size="small"
                 placeholder="输入新文件夹名称，回车创建"
@@ -256,7 +259,11 @@ export const RemoteDirPickerModal: React.FC<RemoteDirPickerModalProps> = ({
             })}
             columns={[
               {
-                title: "名称（单击选中，双击进入/选择）",
+                title: (
+                  <span>
+                    名称 <HelpTip title="单击选中；双击进入文件夹，或双击直接选择文件。" />
+                  </span>
+                ),
                 dataIndex: "name",
                 render: (text: string, r) => (
                   <Space size={8}>
@@ -275,7 +282,7 @@ export const RemoteDirPickerModal: React.FC<RemoteDirPickerModalProps> = ({
             ]}
           />
 
-          <div style={{ marginTop: 14, padding: "10px 12px", background: "#f5f5f7", borderRadius: 10, display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ marginTop: 14, padding: "10px 12px", background: "var(--lg-inset-bg)", borderRadius: 12, display: "flex", alignItems: "center", gap: 10 }}>
             <span style={{ fontSize: 12.5, color: "#6e6e73", flexShrink: 0 }}>将选择：</span>
             <Tooltip title="可直接编辑路径">
               <Input

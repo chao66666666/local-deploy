@@ -1,3 +1,5 @@
+// Author: zhangmengchao
+
 import { Events } from "@wailsio/runtime";
 
 export const EVT = {

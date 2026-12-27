@@ -1,3 +1,5 @@
+// Author: zhangmengchao
+
 import React from "react";
 import { Col, Modal, Row } from "antd";
 import {
@@ -9,6 +11,7 @@ import {
   RightOutlined,
 } from "@ant-design/icons";
 import { PRESET_META } from "../utils/stepFactory";
+import { HelpTip } from "./HelpTip";
 
 interface PresetPickerModalProps {
   open: boolean;
@@ -30,9 +33,9 @@ export const PresetPickerModal: React.FC<PresetPickerModalProps> = ({ open, onCa
   return (
     <Modal
       title={
-        <div>
-          <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.02em" }}>新建部署项目</div>
-          <div style={{ fontSize: 13, fontWeight: 400, color: "#6e6e73", marginTop: 4 }}>选择一个场景模板，后续只需填目录与服务器即可一键部署</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <span style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.02em" }}>新建部署项目</span>
+          <HelpTip title="选择一个场景模板，后续只需填目录与服务器即可一键部署。" />
         </div>
       }
       open={open}
@@ -45,7 +48,17 @@ export const PresetPickerModal: React.FC<PresetPickerModalProps> = ({ open, onCa
           const meta = PRESET_META[id];
           return (
             <Col xs={24} sm={12} md={8} key={id} style={{ display: "flex" }}>
-              <div className="preset-card-select" onClick={() => onPick(id)} style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+              <div
+                className="preset-card-select"
+                onClick={() => onPick(id)}
+                style={{
+                  flex: 1,
+                  display: "flex",
+                  flexDirection: "column",
+                  "--preset-color": meta.color,
+                  "--preset-tint": meta.bg,
+                } as React.CSSProperties}
+              >
                 <div className="icon-badge" style={{ background: meta.bg, color: meta.color, marginBottom: 12 }}>
                   {ICON_MAP[meta.iconKey]}
                 </div>

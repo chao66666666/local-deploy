@@ -1,3 +1,5 @@
+// Author: zhangmengchao
+
 // Package testutil 仅供集成测试使用（不被任何非测试代码引用，不会编译进正式 exe）。
 package testutil
 

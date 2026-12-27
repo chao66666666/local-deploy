@@ -1,3 +1,5 @@
+// Author: zhangmengchao
+
 export interface LogLineView {
   seq: number;
   time: string;

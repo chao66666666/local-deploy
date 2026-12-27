@@ -1,3 +1,5 @@
+// Author: zhangmengchao
+
 import React, { useCallback, useEffect, useState } from "react";
 import { App, Button, Card, Input, Popconfirm, Select, Space, Table, Tooltip } from "antd";
 import { PlusOutlined, RocketOutlined, SearchOutlined } from "@ant-design/icons";
@@ -9,6 +11,7 @@ import { formatRelative, getStatusMeta } from "../utils/format";
 import { PRESET_META } from "../utils/stepFactory";
 import { PresetTypeTag, ProjectTypeBadge } from "../utils/projectIcon";
 import { PresetPickerModal } from "../components/PresetPickerModal";
+import { HelpTip } from "../components/HelpTip";
 import { ProjectFormDrawer } from "./ProjectFormDrawer";
 
 export const ProjectsPage: React.FC = () => {
@@ -59,9 +62,9 @@ export const ProjectsPage: React.FC = () => {
   return (
     <div className="page-wrap">
       <div className="page-header">
-        <div>
+        <div className="page-title-row">
           <h1 className="page-title">项目管理</h1>
-          <p className="page-subtitle">管理每个项目的本地路径、构建命令、服务器目标路径与流水线步骤；同一项目可「复制」快速配置多套环境。</p>
+          <HelpTip title="管理每个项目的本地路径、构建命令、服务器目标路径与流水线步骤；同一项目可「复制」快速配置多套环境。" />
         </div>
         <Button type="primary" size="large" icon={<PlusOutlined />} onClick={() => setPresetPickerOpen(true)}>新建项目</Button>
       </div>

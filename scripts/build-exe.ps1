@@ -15,6 +15,7 @@
     交叉编译 ARM64 版本：
     powershell -ExecutionPolicy Bypass -File scripts\build-exe.ps1 -Arch arm64
 #>
+# Author: zhangmengchao
 param(
     [ValidateSet("amd64", "arm64")]
     [string]$Arch = "amd64"

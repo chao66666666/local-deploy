@@ -1,3 +1,5 @@
+// Author: zhangmengchao
+
 import React, { useCallback, useEffect, useState } from "react";
 import {
   App,
@@ -18,6 +20,7 @@ import type { DeployRecordDetail, DeployRecordDTO, ProjectDTO } from "../../bind
 import { api } from "../api";
 import { formatDurationMs, formatTimeShort, getStatusMeta, triggerTypeLabel } from "../utils/format";
 import { LogConsole } from "../components/LogConsole";
+import { HelpTip } from "../components/HelpTip";
 
 export const HistoryPage: React.FC = () => {
   const { message } = App.useApp();
@@ -90,9 +93,9 @@ export const HistoryPage: React.FC = () => {
   return (
     <div className="page-wrap">
       <div className="page-header">
-        <div>
+        <div className="page-title-row">
           <h1 className="page-title">部署历史</h1>
-          <p className="page-subtitle">所有部署与回滚记录完整落库（删除项目后记录仍保留）。支持查看步骤快照、完整日志和一键回滚。</p>
+          <HelpTip title="所有部署与回滚记录完整落库（删除项目后记录仍保留）。支持查看步骤快照、完整日志和一键回滚。" />
         </div>
       </div>
 

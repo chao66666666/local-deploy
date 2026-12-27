@@ -1,3 +1,5 @@
+// Author: zhangmengchao
+
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   App,
@@ -41,6 +43,7 @@ import { PRESET_META } from "../utils/stepFactory";
 import { ProjectTypeBadge } from "../utils/projectIcon";
 import { PresetPickerModal } from "../components/PresetPickerModal";
 import { ProjectFormDrawer } from "./ProjectFormDrawer";
+import { HelpTip } from "../components/HelpTip";
 
 export const DashboardPage: React.FC = () => {
   const { message, modal } = App.useApp();
@@ -303,9 +306,9 @@ export const DashboardPage: React.FC = () => {
   return (
     <div className="page-wrap">
       <div className="page-header">
-        <div>
+        <div className="page-title-row">
           <h1 className="page-title">工作台</h1>
-          <p className="page-subtitle">本地打包、上传、重启与日志追踪，一键自动完成。所有配置与密码加密存储在本机。</p>
+          <HelpTip title="本地打包、上传、重启与日志追踪，一键自动完成。所有配置与密码加密存储在本机。" />
         </div>
         <Space wrap>
           <Button
@@ -376,7 +379,8 @@ export const DashboardPage: React.FC = () => {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
             <Space size={16}>
               <strong style={{ color: "#0071e3" }}>批量部署模式</strong>
-              <span>已选 <strong>{checkedIds.length}</strong> 个项目（按当前顺序串行执行，避免 Maven 本地仓库并发冲突）</span>
+              <span>已选 <strong>{checkedIds.length}</strong> 个项目</span>
+              <HelpTip title="按当前顺序串行执行，避免 Maven 本地仓库并发冲突" />
               <Checkbox checked={checkedIds.length === filtered.length && filtered.length > 0} onChange={(e) => setCheckedIds(e.target.checked ? filtered.map((p) => p.id) : [])}>
                 全选当前筛选结果
               </Checkbox>

@@ -1,3 +1,5 @@
+// Author: zhangmengchao
+
 import React, { useState } from "react";
 import { Badge, Layout, Menu, Tooltip } from "antd";
 import {
@@ -69,7 +71,7 @@ export const App: React.FC = () => {
   });
 
   return (
-    <Layout style={{ height: "100vh", background: "#f5f5f7" }}>
+    <Layout style={{ height: "100vh", background: "transparent" }}>
       <Sider
         width={218}
         collapsedWidth={74}
@@ -111,17 +113,14 @@ export const App: React.FC = () => {
         )}
       </Sider>
 
-      <Layout style={{ background: "#f5f5f7", minWidth: 0 }}>
+      <Layout style={{ background: "transparent", minWidth: 0 }}>
         <Header className="apple-header">
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             <Tooltip title={collapsed ? "展开侧边栏" : "收起侧边栏"}>
               <button
                 type="button"
+                className="glass-icon-btn"
                 onClick={() => setCollapsed(!collapsed)}
-                style={{
-                  border: "none", background: "transparent", cursor: "pointer", fontSize: 16, color: "#424245",
-                  padding: "6px 8px", borderRadius: 8, display: "flex", alignItems: "center",
-                }}
               >
                 {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
               </button>
@@ -149,10 +148,11 @@ export const App: React.FC = () => {
             <Tooltip title="打开本地 SQLite 数据目录">
               <button
                 type="button"
+                className="glass-chip-btn"
                 onClick={() => void api.openDataDir()}
                 style={{
-                  border: "1px solid rgba(0,0,0,0.08)", background: "rgba(255,255,255,0.8)", cursor: "pointer",
-                  padding: "5px 11px", borderRadius: 9, fontSize: 12, color: "#424245", display: "inline-flex", alignItems: "center", gap: 6,
+                  cursor: "pointer",
+                  padding: "5px 12px", fontSize: 12, color: "#424245", display: "inline-flex", alignItems: "center", gap: 6,
                 }}
               >
                 <FolderOpenOutlined /> 数据目录

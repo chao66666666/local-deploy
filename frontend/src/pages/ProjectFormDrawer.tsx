@@ -1,3 +1,5 @@
+// Author: zhangmengchao
+
 import React, { useEffect, useState } from "react";
 import {
   App,
@@ -31,6 +33,7 @@ import { StepFields } from "../components/StepFields";
 import { StepEditor } from "../components/StepEditor";
 import { RemoteDirPickerModal } from "../components/RemoteDirPickerModal";
 import { ServerFormDrawer } from "../components/ServerFormDrawer";
+import { HelpTip } from "../components/HelpTip";
 
 interface ProjectFormDrawerProps {
   open: boolean;
@@ -257,9 +260,9 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
         className="apple-card"
         style={{ marginBottom: 14, borderRadius: 14 }}
         title={
-          <Space size={10}>
+          <Space size={6}>
             <span style={{ fontSize: 14, fontWeight: 600 }}>{title}</span>
-            <span style={{ fontSize: 12, fontWeight: 400, color: "#86868b" }}>{desc}</span>
+            <HelpTip title={desc} />
           </Space>
         }
         extra={
@@ -280,7 +283,10 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
           </div>
         ) : (
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "6px 0" }}>
-            <span style={{ fontSize: 13, color: "#86868b" }}>流水线中暂未包含此步骤（可在「流水线编排」中查看当前步骤，或点此恢复）</span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "#86868b" }}>
+              <span>流水线中暂未包含此步骤</span>
+              <HelpTip title="可在「流水线编排」中查看当前步骤，或点击右侧按钮恢复此步骤" />
+            </span>
             <Button size="small" type="primary" ghost onClick={() => void restoreStep(presetId, fallbackIndex)}>恢复此步骤</Button>
           </div>
         )}
@@ -292,35 +298,30 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
     if (type === "custom") {
       return (
         <div>
-          <Alert type="info" showIcon message="自定义项目建议直接在「流水线编排」中增删步骤" style={{ marginBottom: 12, borderRadius: 10 }} />
+          <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 12, fontSize: 13, fontWeight: 600 }}>
+            <span>自定义流水线步骤</span>
+            <HelpTip title="自定义项目建议直接在「流水线编排」中增删步骤" />
+          </div>
           <StepEditor steps={steps} onChange={setSteps} packageScripts={packageScripts} onResetByPreset={undefined} />
         </div>
       );
     }
 
+    const packageTip = type === "python"
+      ? "选择要上传的文件、目录，自动排除干扰项。Python 默认采用「合并覆盖 + 备份原文件」（不清空目录），保护线上 venv/.venv 虚拟环境；若只想发布部分文件，可在「打包项 items」中添加。"
+      : "选择要上传哪些文件、目录，自动排除干扰项";
+    const remoteScriptTip = type === "springboot"
+      ? "执行服务器上的重启/部署脚本。若服务器已有现成的 restart.sh，可将脚本内容改为 sh /path/to/restart.sh。"
+      : type === "web_html"
+        ? "如 nginx -s reload，可保持关闭"
+        : "执行服务器上的重启/部署脚本";
+
     return (
       <div>
-        {type === "python" && (
-          <Alert
-            type="success"
-            showIcon
-            message="Python 线上环境保护已开启"
-            description="默认采用「合并覆盖 + 备份原文件」（不清空目录），这样 Linux 服务器上已经创建好的 venv/.venv 虚拟环境不会被误删。若只想发布部分目录/文件，在下方「打包指定文件/目录」里添加即可。"
-            style={{ marginBottom: 14, borderRadius: 12 }}
-          />
-        )}
-        {type === "springboot" && (
-          <Alert
-            type="info"
-            showIcon
-            message="提示：若服务器已有现成的 restart.sh 脚本，把「执行远程脚本」内容改成 sh /path/to/restart.sh 即可。「远程日志路径」支持直接填日志目录（如 /app/logs/genomic-admin），会自动追踪目录下最新修改的 .log 文件并在跨天滚动出新文件时自动切换；填具体 .log 文件路径则固定追踪该文件。"
-            style={{ marginBottom: 14, borderRadius: 12 }}
-          />
-        )}
         {renderStepCard("① 本地打包构建", "在本地电脑执行编译/构建命令", "preset-local-build", "local_cmd", 0)}
-        {renderStepCard("② 收集与打包产物", "选择要上传哪些文件、目录，自动排除干扰项", "preset-package", "package", 1)}
+        {renderStepCard("② 收集与打包产物", packageTip, "preset-package", "package", 1)}
         {renderStepCard("③ 上传并安全落位到服务器", "自动备份、原子替换或远端解压", "preset-upload", "upload", 2)}
-        {renderStepCard(type === "web_html" ? "④ 执行部署后命令（可选）" : "④ 执行远程脚本 / 重启命令", type === "web_html" ? "如 nginx -s reload，可保持关闭" : "执行服务器上的重启/部署脚本", "preset-remote-script", "remote_cmd", 3)}
+        {renderStepCard(type === "web_html" ? "④ 执行部署后命令（可选）" : "④ 执行远程脚本 / 重启命令", remoteScriptTip, "preset-remote-script", "remote_cmd", 3)}
         {(type === "springboot" || type === "python") &&
           renderStepCard("⑤ 观察启动/运行日志", "部署后自动 tail 日志，确认应用正常启动", "preset-tail", "tail_log", 4)}
       </div>
@@ -395,7 +396,7 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
         footer={
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span style={{ fontSize: 12.5, color: "#6e6e73" }}>
-              共 {steps.length} 个步骤 · 启用 {enabledCount} 个 · 配置自动保存在本地 SQLite
+              共 {steps.length} 个步骤 · 启用 {enabledCount} 个
             </span>
             <Space>
               <Button onClick={onClose}>取消</Button>
@@ -407,7 +408,7 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
           </div>
         }
       >
-        <div style={{ background: "#fafafc", borderRadius: 14, padding: "16px 18px", border: "1px solid rgba(0,0,0,0.05)", marginBottom: 18 }}>
+        <div style={{ background: "var(--lg-inset-bg)", borderRadius: 16, padding: "16px 18px", border: "1px solid rgba(255,255,255,0.5)", marginBottom: 18 }}>
           <Row gutter={[16, 12]}>
             <Col span={12}>
               <div style={{ fontSize: 12.5, color: "#6e6e73", marginBottom: 6 }}>项目名称 <span style={{ color: "#d70015" }}>*</span></div>
@@ -424,7 +425,10 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
               />
             </Col>
             <Col span={7}>
-              <div style={{ fontSize: 12.5, color: "#6e6e73", marginBottom: 6 }}>环境标签（测试 / 预发 / 生产）</div>
+              <div style={{ fontSize: 12.5, color: "#6e6e73", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
+                <span>环境标签</span>
+                <HelpTip title="可选：测试 / 预发 / 生产" />
+              </div>
               <AutoComplete
                 size="large"
                 value={tag}
@@ -451,7 +455,15 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
               </Space.Compact>
             </Col>
             <Col span={24}>
-              <div style={{ fontSize: 12.5, color: "#6e6e73", marginBottom: 6 }}>本地项目目录 <span style={{ color: "#d70015" }}>*</span>（SpringBoot 的 pom.xml、前端 package.json 所在目录）</div>
+              <div style={{ fontSize: 12.5, color: "#6e6e73", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
+                <span>本地项目目录 <span style={{ color: "#d70015" }}>*</span></span>
+                <HelpTip title="SpringBoot 的 pom.xml、前端 package.json 所在目录。选择后会自动识别项目类型与构建脚本。" />
+                {hintMsg && (
+                  <Tooltip title={analyzing ? "正在分析目录..." : hintMsg}>
+                    <InfoCircleOutlined style={{ color: "#0071e3" }} />
+                  </Tooltip>
+                )}
+              </div>
               <Space.Compact style={{ width: "100%" }}>
                 <Input
                   size="large"
@@ -460,16 +472,10 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
                   onBlur={() => {
                     if (localPath && packageScripts.length === 0 && !project) void analyzeDir(localPath, false);
                   }}
-                  placeholder="点击右侧「浏览」选择本地目录，将自动识别项目类型与构建脚本"
+                  placeholder="选择或输入本地项目目录"
                 />
                 <Button size="large" icon={<FolderOpenOutlined />} style={{ width: 110 }} onClick={handlePickLocalDir}>浏览...</Button>
               </Space.Compact>
-              {hintMsg && (
-                <div style={{ fontSize: 12, color: "#0071e3", marginTop: 6, display: "flex", alignItems: "flex-start", gap: 5 }}>
-                  <InfoCircleOutlined style={{ marginTop: 3 }} />
-                  <span>{analyzing ? "正在分析目录..." : hintMsg}</span>
-                </div>
-              )}
             </Col>
             <Col span={24}>
               <div
@@ -478,22 +484,23 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
                   alignItems: "center",
                   gap: 12,
                   padding: "10px 14px",
-                  background: "#fff",
-                  borderRadius: 12,
-                  border: "1px solid rgba(0,0,0,0.06)",
+                  background: "var(--lg-subcard-bg)",
+                  borderRadius: 14,
+                  border: "1px solid rgba(255,255,255,0.6)",
                 }}
               >
                 <Switch checked={autoGitPull} onChange={setAutoGitPull} />
-                <div style={{ lineHeight: 1.45 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: "#1d1d1f" }}>打包前自动执行 git pull 拉取最新代码</div>
-                  <div style={{ fontSize: 12, color: "#86868b" }}>
-                    部署开始时在本地项目目录执行 git pull；无论成功还是失败都不会影响后续流水线执行（仅记录日志）
-                  </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: "#1d1d1f" }}>打包前自动执行 git pull</span>
+                  <HelpTip title="部署开始时在本地项目目录执行 git pull 拉取最新代码；无论成功还是失败都不会影响后续流水线执行（仅记录日志）。" />
                 </div>
               </div>
             </Col>
             <Col span={12}>
-              <div style={{ fontSize: 12.5, color: "#6e6e73", marginBottom: 6 }}>远程目标目录（Linux 绝对路径） <span style={{ color: "#d70015" }}>*</span></div>
+              <div style={{ fontSize: 12.5, color: "#6e6e73", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
+                <span>远程目标目录 <span style={{ color: "#d70015" }}>*</span></span>
+                <HelpTip title="填写 Linux 绝对路径，需以 / 开头" />
+              </div>
               <Space.Compact style={{ width: "100%" }}>
                 <Input size="large" value={targetDir} onChange={(e) => setTargetDir(e.target.value)} placeholder="如 /opt/app 或 /usr/share/nginx/html" />
                 <Tooltip title={!serverId ? "请先选择上方目标服务器" : "浏览服务器目录"}>
@@ -512,8 +519,9 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
               </Space.Compact>
             </Col>
             <Col span={12}>
-              <div style={{ fontSize: 12.5, color: "#6e6e73", marginBottom: 6 }}>
-                远程日志路径（填<strong>目录</strong>自动追踪最新 .log，或填具体 .log 文件）
+              <div style={{ fontSize: 12.5, color: "#6e6e73", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
+                <span>远程日志路径</span>
+                <HelpTip title="填目录（如 /app/logs/genomic-admin）会自动追踪目录下最新修改的 .log 文件，跨天滚动出新文件时自动切换；填具体 .log 文件路径则固定追踪该文件。" />
               </div>
               <Space.Compact style={{ width: "100%" }}>
                 <Input
@@ -563,7 +571,12 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
             },
             {
               key: "advanced",
-              label: <span>流水线编排（高级 · 与模板实时同步）</span>,
+              label: (
+                <Space size={6}>
+                  <span>流水线编排</span>
+                  <HelpTip title="高级流水线编排，与模板参数实时同步。" />
+                </Space>
+              ),
               children: (
                 <StepEditor
                   steps={steps}

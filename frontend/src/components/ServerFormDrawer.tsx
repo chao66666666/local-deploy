@@ -1,3 +1,5 @@
+// Author: zhangmengchao
+
 import React, { useEffect, useState } from "react";
 import {
   App,
@@ -15,6 +17,7 @@ import {
 import { FolderOpenOutlined, ThunderboltOutlined } from "@ant-design/icons";
 import type { ServerDTO, ServerInput, TestConnResult } from "../../bindings/local-deploy/internal/model";
 import { api } from "../api";
+import { HelpTip } from "./HelpTip";
 
 interface ServerFormDrawerProps {
   open: boolean;
@@ -123,7 +126,12 @@ export const ServerFormDrawer: React.FC<ServerFormDrawerProps> = ({ open, server
 
   return (
     <Drawer
-      title={server ? `编辑服务器：${server.name}` : "新建服务器"}
+      title={
+        <Space size={8}>
+          <span>{server ? `编辑服务器：${server.name}` : "新建服务器"}</span>
+          <HelpTip title="安全说明：所有密码与口令均通过 Windows DPAPI（当前用户维度）加密后存入本机 SQLite 数据库，界面不回显明文。点击「测试连接」无需先保存，留空密码会自动使用已保存的密码测试。" />
+        </Space>
+      }
       open={open}
       width={520}
       onClose={onClose}
@@ -139,10 +147,10 @@ export const ServerFormDrawer: React.FC<ServerFormDrawerProps> = ({ open, server
       }
     >
       <Form layout="vertical" size="middle">
-        <Form.Item label="服务器名称（留空默认使用 IP）">
+        <Form.Item label="服务器名称" tooltip="留空默认使用 IP">
           <Input value={form.name} onChange={(e) => setField("name", e.target.value)} placeholder="例如：测试环境-后端机" />
         </Form.Item>
-        <Form.Item label="主机地址 IP / 域名（必填）" required>
+        <Form.Item label="主机地址 IP / 域名" required>
           <Input value={form.host} onChange={(e) => setField("host", e.target.value)} placeholder="如 192.168.1.100" />
         </Form.Item>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
@@ -186,13 +194,13 @@ export const ServerFormDrawer: React.FC<ServerFormDrawerProps> = ({ open, server
 
         {form.authType === "key" && (
           <>
-            <Form.Item label="私钥文件路径（如 id_rsa / *.pem）" required>
+            <Form.Item label="私钥文件路径" tooltip="如 id_rsa、*.pem 等私钥文件" required>
               <Space.Compact style={{ width: "100%" }}>
                 <Input value={form.privateKeyPath} onChange={(e) => setField("privateKeyPath", e.target.value)} placeholder="C:\Users\xxx\.ssh\id_rsa" />
                 <Button icon={<FolderOpenOutlined />} onClick={handlePickKeyFile}>浏览</Button>
               </Space.Compact>
             </Form.Item>
-            <Form.Item label="私钥口令 Passphrase（选填）">
+            <Form.Item label="私钥口令 Passphrase">
               <Input.Password
                 value={form.passphrase}
                 onChange={(e) => setField("passphrase", e.target.value)}
@@ -209,7 +217,12 @@ export const ServerFormDrawer: React.FC<ServerFormDrawerProps> = ({ open, server
           items={[
             {
               key: "advanced",
-              label: <span style={{ color: "#6e6e73", fontSize: 13 }}>高级：sudo 提权密码（目标目录需要 root 权限时使用）</span>,
+              label: (
+                <Space size={6} style={{ color: "#6e6e73", fontSize: 13 }}>
+                  <span>高级：sudo 提权密码</span>
+                  <HelpTip title="目标目录需要 root 权限时使用；留空则默认使用登录密码进行 sudo。" />
+                </Space>
+              ),
               children: (
                 <Form.Item label="sudo 密码" style={{ marginBottom: 4 }}>
                   <Input.Password
@@ -238,9 +251,6 @@ export const ServerFormDrawer: React.FC<ServerFormDrawerProps> = ({ open, server
           />
         )}
 
-        <div style={{ marginTop: 16, fontSize: 12, color: "#86868b", lineHeight: 1.6 }}>
-          安全说明：所有密码与口令均通过 Windows DPAPI（当前用户维度）加密后存入本机 SQLite 数据库，界面不回显明文。点击「测试连接」无需先保存，留空密码会自动使用已保存的密码测试。
-        </div>
       </Form>
     </Drawer>
   );

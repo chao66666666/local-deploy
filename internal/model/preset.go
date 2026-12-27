@@ -1,3 +1,5 @@
+// Author: zhangmengchao
+
 package model
 
 // AppSettings 应用全局设置

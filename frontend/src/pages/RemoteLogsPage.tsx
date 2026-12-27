@@ -1,3 +1,5 @@
+// Author: zhangmengchao
+
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -18,6 +20,7 @@ import {
   ReloadOutlined,
   SearchOutlined,
   SignalFilled,
+  WarningOutlined,
 } from "@ant-design/icons";
 import { Tabs } from "antd";
 import { useSearchParams } from "react-router-dom";
@@ -27,6 +30,7 @@ import { useTailContext } from "../contexts/TailContext";
 import type { TailSessionItem } from "../types";
 import { LogConsole } from "../components/LogConsole";
 import { RemoteDirPickerModal } from "../components/RemoteDirPickerModal";
+import { HelpTip } from "../components/HelpTip";
 
 const TailSessionPanel: React.FC<{ session: TailSessionItem; servers: ServerDTO[]; recentLogPaths: string[] }> = React.memo(({ session, servers, recentLogPaths }) => {
   const { message } = App.useApp();
@@ -81,8 +85,10 @@ const TailSessionPanel: React.FC<{ session: TailSessionItem; servers: ServerDTO[
   if (!session.started) {
     return (
       <Card className="apple-card" style={{ borderRadius: 16, maxWidth: 860, margin: "8px auto" }} styles={{ body: { padding: 26 } }}>
-        <h3 style={{ fontSize: 18, fontWeight: 700, margin: "0 0 6px 0", letterSpacing: "-0.018em" }}>配置远程日志追踪</h3>
-        <p style={{ color: "#6e6e73", marginBottom: 20, fontSize: 13 }}>支持同时打开多个标签，跨页面切换也不会中断追踪或丢失日志（退出软件时自动断开）。</p>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 20 }}>
+          <h3 style={{ fontSize: 18, fontWeight: 700, margin: 0, letterSpacing: "-0.018em" }}>配置远程日志追踪</h3>
+          <HelpTip title="支持同时打开多个标签，跨页面切换也不会中断追踪或丢失日志（退出软件时自动断开）。" />
+        </div>
 
         {session.statusMsg && session.statusMsg !== "未启动" && (
           <Alert type="error" showIcon message={session.statusMsg} style={{ marginBottom: 16, borderRadius: 10 }} />
@@ -110,7 +116,7 @@ const TailSessionPanel: React.FC<{ session: TailSessionItem; servers: ServerDTO[
 
           {mode === "tail" && (
             <>
-              <Form.Item label="日志文件路径（绝对路径）" required>
+              <Form.Item label="日志文件路径" tooltip="填写日志文件或目录的绝对路径" required>
                 <Space.Compact style={{ width: "100%" }}>
                   <Input size="large" value={filePath} onChange={(e) => setFilePath(e.target.value)} placeholder="如 /opt/app/logs/app.log 或 /var/log/nginx/access.log" />
                   <Button size="large" icon={<SearchOutlined />} onClick={() => {
@@ -143,12 +149,12 @@ const TailSessionPanel: React.FC<{ session: TailSessionItem; servers: ServerDTO[
           )}
 
           {mode !== "custom" && (
-            <Form.Item label="初始显示行数（-n）">
+            <Form.Item label="初始显示行数" tooltip="对应命令的 -n 参数，即先显示末尾多少行">
               <Select value={linesNum} onChange={setLinesNum} style={{ width: 200 }} options={[50, 100, 200, 500, 1000].map((n) => ({ value: n, label: `${n} 行` }))} />
             </Form.Item>
           )}
 
-          <div style={{ background: "#f5f5f7", borderRadius: 10, padding: "10px 14px", marginBottom: 18, fontFamily: "var(--mono-font)", fontSize: 12.5, color: builtCommand ? "#1d1d1f" : "#aeaeb2" }}>
+          <div style={{ background: "var(--lg-inset-bg)", border: "1px solid rgba(255,255,255,0.5)", borderRadius: 12, padding: "10px 14px", marginBottom: 18, fontFamily: "var(--mono-font)", fontSize: 12.5, color: builtCommand ? "#1d1d1f" : "#8e8e96" }}>
             将执行：{builtCommand || "（请填写完整路径/服务名）"}
           </div>
 
@@ -176,7 +182,7 @@ const TailSessionPanel: React.FC<{ session: TailSessionItem; servers: ServerDTO[
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12, height: "calc(100vh - 200px)", minHeight: 420 }}>
-      <div style={{ background: "#fff", borderRadius: 14, border: "1px solid rgba(0,0,0,0.06)", padding: "10px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+      <div style={{ background: "rgba(255,255,255,0.5)", backdropFilter: "blur(20px) saturate(180%)", borderRadius: 20, border: "1px solid rgba(255,255,255,0.65)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.85), 0 8px 24px rgba(51,65,120,0.06)", padding: "10px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
         <Space size={12} wrap>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 600 }}>
             <span
@@ -189,7 +195,11 @@ const TailSessionPanel: React.FC<{ session: TailSessionItem; servers: ServerDTO[
           <Tooltip title={session.command}>
             <span className="mono-text" style={{ color: "#6e6e73", maxWidth: 360 }}>{session.command}</span>
           </Tooltip>
-          {isJournalOrSudo && <span style={{ fontSize: 11, color: "#ff9500" }}>sudo 交互密码可能需先配置免密</span>}
+          {isJournalOrSudo && (
+            <Tooltip title="sudo 交互密码可能需先配置免密">
+              <WarningOutlined style={{ color: "#ff9500" }} />
+            </Tooltip>
+          )}
         </Space>
         <Space size={6}>
           {session.running ? (
@@ -265,9 +275,9 @@ export const RemoteLogsPage: React.FC = () => {
   return (
     <div className="page-wrap">
       <div className="page-header" style={{ marginBottom: 12 }}>
-        <div>
+        <div className="page-title-row">
           <h1 className="page-title">远程日志</h1>
-          <p className="page-subtitle">多标签同时 tail 多台服务器或不同日志文件；切换左侧菜单再回来，追踪不会中断、日志不丢失。</p>
+          <HelpTip title="多标签同时 tail 多台服务器或不同日志文件；切换左侧菜单再回来，追踪不会中断、日志不丢失。退出软件时自动断开。" />
         </div>
       </div>
 

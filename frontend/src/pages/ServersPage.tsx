@@ -1,9 +1,12 @@
+// Author: zhangmengchao
+
 import React, { useCallback, useEffect, useState } from "react";
 import { App, Alert, Button, Card, Col, Input, Popconfirm, Row, Space, Tag } from "antd";
 import { CloudServerOutlined, PlusOutlined, ReloadOutlined, SearchOutlined, ThunderboltOutlined } from "@ant-design/icons";
 import type { ServerDTO, TestConnResult } from "../../bindings/local-deploy/internal/model";
 import { api } from "../api";
 import { ServerFormDrawer } from "../components/ServerFormDrawer";
+import { HelpTip } from "../components/HelpTip";
 
 export const ServersPage: React.FC = () => {
   const { message } = App.useApp();
@@ -63,9 +66,9 @@ export const ServersPage: React.FC = () => {
   return (
     <div className="page-wrap">
       <div className="page-header">
-        <div>
+        <div className="page-title-row">
           <h1 className="page-title">服务器管理</h1>
-          <p className="page-subtitle">集中管理 Linux 服务器连接信息。密码使用 Windows DPAPI 加密存储在本地 SQLite，绝不外泄。</p>
+          <HelpTip title="集中管理 Linux 服务器连接信息。密码使用 Windows DPAPI 加密存储在本地 SQLite。" />
         </div>
         <Button type="primary" size="large" icon={<PlusOutlined />} onClick={() => { setEditServer(null); setDrawerOpen(true); }}>添加服务器</Button>
       </div>

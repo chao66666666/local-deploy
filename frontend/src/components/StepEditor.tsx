@@ -1,3 +1,5 @@
+// Author: zhangmengchao
+
 import React, { useState } from "react";
 import { Button, Dropdown, Input, Popconfirm, Space, Switch, Tag, Tooltip } from "antd";
 import {
@@ -19,6 +21,7 @@ import {
 import type { Step } from "../../bindings/local-deploy/internal/model";
 import { cloneStepWithNewId, createStep, GROUP_LABELS, STEP_TYPE_META } from "../utils/stepFactory";
 import { StepFields } from "./StepFields";
+import { HelpTip } from "./HelpTip";
 
 interface StepEditorProps {
   steps: Step[];
@@ -82,11 +85,12 @@ export const StepEditor: React.FC<StepEditorProps> = ({ steps, onChange, package
   const addMenuItems = Object.keys(STEP_TYPE_META).map((k) => ({
     key: k,
     label: (
-      <Space>
-        <span style={{ color: STEP_TYPE_META[k].color }}>{TYPE_ICON[k]}</span>
-        <span style={{ fontWeight: 500 }}>{STEP_TYPE_META[k].label}</span>
-        <span style={{ fontSize: 12, color: "#86868b" }}>{STEP_TYPE_META[k].shortDesc.slice(0, 18)}...</span>
-      </Space>
+      <Tooltip title={STEP_TYPE_META[k].shortDesc} placement="right">
+        <Space>
+          <span style={{ color: STEP_TYPE_META[k].color }}>{TYPE_ICON[k]}</span>
+          <span style={{ fontWeight: 500 }}>{STEP_TYPE_META[k].label}</span>
+        </Space>
+      </Tooltip>
     ),
   }));
 
@@ -100,8 +104,9 @@ export const StepEditor: React.FC<StepEditorProps> = ({ steps, onChange, package
           flexWrap: "wrap",
           gap: 10,
           padding: "12px 14px",
-          background: "#f5f5f7",
-          borderRadius: 12,
+          background: "var(--lg-inset-bg)",
+          border: "1px solid rgba(255,255,255,0.5)",
+          borderRadius: 14,
           marginBottom: 14,
         }}
       >
@@ -124,7 +129,10 @@ export const StepEditor: React.FC<StepEditorProps> = ({ steps, onChange, package
       </div>
 
       <div style={{ fontSize: 12.5, color: "#6e6e73", marginBottom: 12, lineHeight: 1.6, padding: "0 2px" }}>
-        <strong>执行顺序预览：</strong>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, marginRight: 8 }}>
+          <strong>执行顺序预览</strong>
+          <HelpTip title="「跳过构建快速发布」只会跳过「本地构建」分组的步骤；打包收集（upload 分组）与上传照常执行。" />
+        </span>
         {enabledSteps.length === 0 ? "（当前没有启用的步骤，部署将直接提示完成）" : enabledSteps.map((s) => s.name || STEP_TYPE_META[s.type]?.label).join("  →  ")}
       </div>
 
@@ -190,7 +198,7 @@ export const StepEditor: React.FC<StepEditorProps> = ({ steps, onChange, package
                   <div style={{ margin: "10px 0 12px 0" }}>
                     <Space wrap size={8}>
                       <Tag color={meta.color} style={{ borderRadius: 6 }}>{meta.label}</Tag>
-                      <span style={{ fontSize: 12.5, color: "#6e6e73" }}>{meta.shortDesc}</span>
+                      <HelpTip title={meta.shortDesc} />
                     </Space>
                   </div>
                   <StepFields step={step} onChange={(next) => updateAt(idx, next)} packageScripts={packageScripts} />
@@ -201,11 +209,6 @@ export const StepEditor: React.FC<StepEditorProps> = ({ steps, onChange, package
         })
       )}
 
-      <div style={{ marginTop: 4, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span style={{ fontSize: 12, color: "#86868b" }}>
-          提示：「跳过构建快速发布」只会跳过「本地构建」分组的步骤；打包收集（upload 分组）与上传照常执行。
-        </span>
-      </div>
     </div>
   );
 };
