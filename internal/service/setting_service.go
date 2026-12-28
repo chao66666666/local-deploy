@@ -21,12 +21,15 @@ import (
 	"local-deploy/internal/store"
 )
 
-const settingsKey = "app_settings"
+const (
+	settingsKey      = "app_settings"
+	defaultThemeMode = "dark"
+)
 
 type SettingService struct {
-	db      *sql.DB
-	dataDir string
-	servers *store.ServerRepo
+	db       *sql.DB
+	dataDir  string
+	servers  *store.ServerRepo
 	projects *store.ProjectRepo
 	settings *store.SettingRepo
 }
@@ -48,7 +51,20 @@ func defaultSettings() model.AppSettings {
 		MaxLogLines:            10000,
 		DefaultKeepBackups:     5,
 		RecentLogPaths:         make([]string, 0),
+		ThemeMode:              defaultThemeMode,
 	}
+}
+
+func isValidThemeMode(mode string) bool {
+	return mode == "light" || mode == "dark" || mode == "system"
+}
+
+func normalizeThemeMode(mode string) string {
+	mode = strings.TrimSpace(mode)
+	if isValidThemeMode(mode) {
+		return mode
+	}
+	return defaultThemeMode
 }
 
 func (s *SettingService) GetSettings() (model.AppSettings, error) {
@@ -60,6 +76,7 @@ func (s *SettingService) GetSettings() (model.AppSettings, error) {
 	if res.RecentLogPaths == nil {
 		res.RecentLogPaths = make([]string, 0)
 	}
+	res.ThemeMode = normalizeThemeMode(res.ThemeMode)
 	return res, nil
 }
 
@@ -79,10 +96,40 @@ func (s *SettingService) SaveSettings(input model.AppSettings) error {
 	if len(input.RecentLogPaths) > 20 {
 		input.RecentLogPaths = input.RecentLogPaths[:20]
 	}
+	if strings.TrimSpace(input.ThemeMode) == "" || input.RecentLogPaths == nil {
+		cur, err := s.GetSettings()
+		if err != nil {
+			return err
+		}
+		if strings.TrimSpace(input.ThemeMode) == "" {
+			// 全局默认参数表单保存时不携带主题字段，保留数据库中已有的主题设置
+			input.ThemeMode = cur.ThemeMode
+		}
+		if input.RecentLogPaths == nil {
+			// 表单未提交最近日志路径时保留原有记录，仅显式传空数组才清空
+			input.RecentLogPaths = cur.RecentLogPaths
+		}
+	} else {
+		input.ThemeMode = normalizeThemeMode(input.ThemeMode)
+	}
 	if input.RecentLogPaths == nil {
 		input.RecentLogPaths = make([]string, 0)
 	}
 	return s.settings.SetJSON(settingsKey, input)
+}
+
+// SetThemeMode 单独持久化外观主题到 SQLite，不影响其它全局参数
+func (s *SettingService) SetThemeMode(themeMode string) error {
+	themeMode = strings.TrimSpace(themeMode)
+	if !isValidThemeMode(themeMode) {
+		return fmt.Errorf("不支持的主题模式: %s", themeMode)
+	}
+	cfg, err := s.GetSettings()
+	if err != nil {
+		return err
+	}
+	cfg.ThemeMode = themeMode
+	return s.settings.SetJSON(settingsKey, cfg)
 }
 
 // RememberLogPath 记忆用户在远程日志中心输入过的路径（供 StartTail 或前端保存时调用）
@@ -224,17 +271,17 @@ func copyFile(src, dst string) error {
 }
 
 type exportServer struct {
-	ID              string `json:"id"`
-	Name            string `json:"name"`
-	Host            string `json:"host"`
-	Port            int    `json:"port"`
-	Username        string `json:"username"`
-	AuthType        string `json:"authType"`
-	Password        string `json:"password"`
-	PrivateKeyPath  string `json:"privateKeyPath"`
-	Passphrase      string `json:"passphrase"`
-	SudoPassword    string `json:"sudoPassword"`
-	Remark          string `json:"remark"`
+	ID             string `json:"id"`
+	Name           string `json:"name"`
+	Host           string `json:"host"`
+	Port           int    `json:"port"`
+	Username       string `json:"username"`
+	AuthType       string `json:"authType"`
+	Password       string `json:"password"`
+	PrivateKeyPath string `json:"privateKeyPath"`
+	Passphrase     string `json:"passphrase"`
+	SudoPassword   string `json:"sudoPassword"`
+	Remark         string `json:"remark"`
 }
 
 type exportProject struct {

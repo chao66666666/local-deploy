@@ -61,16 +61,18 @@ export interface StatusMeta {
   label: string;
   color: string;
   bg: string;
+  solidColor: string;
 }
 
+// color/bg 使用 CSS 变量以随明暗主题切换；solidColor 供 <Tag color> 实心背景场景使用，保持白字对比度
 export const STATUS_MAP: Record<string, StatusMeta> = {
-  "": { label: "未部署", color: "#86868b", bg: "rgba(134,134,139,0.12)" },
-  running: { label: "运行中", color: "#0071e3", bg: "rgba(0,113,227,0.11)" },
-  success: { label: "成功", color: "#248a3d", bg: "rgba(52,199,89,0.14)" },
-  failed: { label: "失败", color: "#d70015", bg: "rgba(255,59,48,0.12)" },
-  canceled: { label: "已取消", color: "#c93400", bg: "rgba(255,149,0,0.14)" },
-  rolled_back: { label: "已回滚", color: "#7c3aed", bg: "rgba(124,58,237,0.12)" },
-  partial_failed: { label: "部分失败", color: "#c93400", bg: "rgba(255,149,0,0.14)" },
+  "": { label: "未部署", color: "var(--status-neutral-text)", bg: "var(--status-neutral-bg)", solidColor: "#86868b" },
+  running: { label: "运行中", color: "var(--status-running-text)", bg: "var(--status-running-bg)", solidColor: "#0071e3" },
+  success: { label: "成功", color: "var(--status-success-text)", bg: "var(--status-success-bg)", solidColor: "#248a3d" },
+  failed: { label: "失败", color: "var(--status-failed-text)", bg: "var(--status-failed-bg)", solidColor: "#d70015" },
+  canceled: { label: "已取消", color: "var(--status-canceled-text)", bg: "var(--status-canceled-bg)", solidColor: "#c93400" },
+  rolled_back: { label: "已回滚", color: "var(--status-rollback-text)", bg: "var(--status-rollback-bg)", solidColor: "#7c3aed" },
+  partial_failed: { label: "部分失败", color: "var(--status-canceled-text)", bg: "var(--status-canceled-bg)", solidColor: "#c93400" },
 };
 
 export function getStatusMeta(status?: string): StatusMeta {

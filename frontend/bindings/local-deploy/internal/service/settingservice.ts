@@ -50,3 +50,10 @@ export function RestartApp(): $CancellablePromise<void> {
 export function SaveSettings(input: model$0.AppSettings): $CancellablePromise<void> {
     return $Call.ByID(991797217, input);
 }
+
+/**
+ * SetThemeMode 单独持久化外观主题到 SQLite，不影响其它全局参数
+ */
+export function SetThemeMode(themeMode: string): $CancellablePromise<void> {
+    return $Call.ByID(819419459, themeMode);
+}

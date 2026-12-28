@@ -212,12 +212,12 @@ export const DashboardPage: React.FC = () => {
             <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
               <span className="project-card-title ellipsis-block" style={{ maxWidth: 180 }} title={p.name}>{p.name}</span>
               {p.tag && (
-                <span className="soft-tag" style={{ color: p.tag === "生产" ? "#d70015" : "#0071e3", background: p.tag === "生产" ? "rgba(255,59,48,0.1)" : "rgba(0,113,227,0.09)" }}>
+                <span className="soft-tag" style={{ color: p.tag === "生产" ? "var(--apple-red-text)" : "var(--apple-blue)", background: p.tag === "生产" ? "var(--apple-red-soft)" : "var(--apple-blue-soft)" }}>
                   {p.tag}
                 </span>
               )}
             </div>
-            <div style={{ fontSize: 12, color: "#86868b", marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: "var(--apple-text-tertiary)", marginTop: 4 }}>
               {PRESET_META[p.type]?.name || p.type}
             </div>
           </div>
@@ -254,25 +254,25 @@ export const DashboardPage: React.FC = () => {
           <div className="meta-row">
             <CloudServerOutlined style={{ flexShrink: 0 }} />
             <span className="ellipsis-block" title={`${p.serverUsername}@${p.serverHost}`}>
-              {p.serverName} <span style={{ color: "#86868b" }}>({p.serverHost})</span>
+              {p.serverName} <span style={{ color: "var(--apple-text-tertiary)" }}>({p.serverHost})</span>
             </span>
           </div>
           <Tooltip title={`目标目录：${p.targetDir}\n本地目录：${p.localPath}`}>
             <div className="meta-row">
-              <span style={{ fontSize: 11, color: "#86868b", width: 32, flexShrink: 0 }}>远端</span>
+              <span style={{ fontSize: 11, color: "var(--apple-text-tertiary)", width: 32, flexShrink: 0 }}>远端</span>
               <span className="mono-text ellipsis-block">{p.targetDir}</span>
             </div>
           </Tooltip>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 12, borderTop: "1px solid rgba(0,0,0,0.05)", gap: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 12, borderTop: "1px solid var(--apple-hairline)", gap: 8 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, minWidth: 0 }}>
             <span
               className={`status-dot ${stMeta.label === "运行中" ? "status-dot-pulse" : ""}`}
               style={{ background: stMeta.color }}
             />
             <span style={{ color: stMeta.color, fontWeight: 500, whiteSpace: "nowrap" }}>{stMeta.label}</span>
-            {p.lastDeployAt && <span style={{ color: "#86868b", fontSize: 11.5, whiteSpace: "nowrap" }} className="ellipsis-block">{formatRelative(p.lastDeployAt)}</span>}
+            {p.lastDeployAt && <span style={{ color: "var(--apple-text-tertiary)", fontSize: 11.5, whiteSpace: "nowrap" }} className="ellipsis-block">{formatRelative(p.lastDeployAt)}</span>}
           </div>
 
           <Space size={6} style={{ flexShrink: 0 }}>
@@ -338,14 +338,14 @@ export const DashboardPage: React.FC = () => {
           <Card className="apple-card" styles={{ body: { padding: 18 } }}>
             <div className="stat-card-label">项目总数</div>
             <div className="stat-card-value" style={{ marginTop: 6 }}>{projects.length}</div>
-            <div style={{ fontSize: 12, color: "#86868b", marginTop: 4 }}>SpringBoot · 前端 · Python</div>
+            <div style={{ fontSize: 12, color: "var(--apple-text-tertiary)", marginTop: 4 }}>SpringBoot · 前端 · Python</div>
           </Card>
         </Col>
         <Col xs={12} md={6}>
           <Card className="apple-card" styles={{ body: { padding: 18 } }}>
             <div className="stat-card-label">服务器数量</div>
             <div className="stat-card-value" style={{ marginTop: 6 }}>{servers.length}</div>
-            <div style={{ fontSize: 12, color: "#86868b", marginTop: 4 }}>SSH / SFTP 已配置</div>
+            <div style={{ fontSize: 12, color: "var(--apple-text-tertiary)", marginTop: 4 }}>SSH / SFTP 已配置</div>
           </Card>
         </Col>
         <Col xs={12} md={6}>
@@ -356,29 +356,29 @@ export const DashboardPage: React.FC = () => {
             style={{ cursor: "pointer" }}
           >
             <div className="stat-card-label">正在运行的任务</div>
-            <div className="stat-card-value" style={{ marginTop: 6, color: runningCount > 0 ? "#0071e3" : undefined }}>{runningCount}</div>
-            <div style={{ fontSize: 12, color: "#86868b", marginTop: 4 }}>{runningCount > 0 ? "点击查看实时日志 →" : "当前无任务执行"}</div>
+            <div className="stat-card-value" style={{ marginTop: 6, color: runningCount > 0 ? "var(--apple-blue)" : undefined }}>{runningCount}</div>
+            <div style={{ fontSize: 12, color: "var(--apple-text-tertiary)", marginTop: 4 }}>{runningCount > 0 ? "点击查看实时日志 →" : "当前无任务执行"}</div>
           </Card>
         </Col>
         <Col xs={12} md={6}>
           <Card className="apple-card" styles={{ body: { padding: 18 } }}>
             <div className="stat-card-label">今日部署（成功 / 总数）</div>
             <div className="stat-card-value" style={{ marginTop: 6 }}>
-              <span style={{ color: "#248a3d" }}>{todaySuccess}</span>
-              <span style={{ color: "#aeaeb2", fontSize: 22, margin: "0 4px" }}>/</span>
+              <span style={{ color: "var(--apple-green-text)" }}>{todaySuccess}</span>
+              <span style={{ color: "var(--apple-text-muted)", fontSize: 22, margin: "0 4px" }}>/</span>
               <span>{todayTotal}</span>
             </div>
-            <div style={{ fontSize: 12, color: "#86868b", marginTop: 4 }}>部署明细见「部署历史」</div>
+            <div style={{ fontSize: 12, color: "var(--apple-text-tertiary)", marginTop: 4 }}>部署明细见「部署历史」</div>
           </Card>
         </Col>
       </Row>
 
       {/* 批量操作浮条 */}
       {batchMode && (
-        <Card className="apple-card" style={{ marginBottom: 16, background: "rgba(0,113,227,0.04)", borderColor: "rgba(0,113,227,0.18)" }} styles={{ body: { padding: "12px 18px" } }}>
+        <Card className="apple-card" style={{ marginBottom: 16, background: "var(--apple-blue-tint-bg)", borderColor: "var(--apple-blue-tint-border)" }} styles={{ body: { padding: "12px 18px" } }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
             <Space size={16}>
-              <strong style={{ color: "#0071e3" }}>批量部署模式</strong>
+              <strong style={{ color: "var(--apple-blue)" }}>批量部署模式</strong>
               <span>已选 <strong>{checkedIds.length}</strong> 个项目</span>
               <HelpTip title="按当前顺序串行执行，避免 Maven 本地仓库并发冲突" />
               <Checkbox checked={checkedIds.length === filtered.length && filtered.length > 0} onChange={(e) => setCheckedIds(e.target.checked ? filtered.map((p) => p.id) : [])}>
@@ -403,7 +403,7 @@ export const DashboardPage: React.FC = () => {
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
           <Input
             allowClear
-            prefix={<SearchOutlined style={{ color: "#86868b" }} />}
+            prefix={<SearchOutlined style={{ color: "var(--apple-text-tertiary)" }} />}
             placeholder="搜索项目名称、路径、服务器..."
             style={{ width: 260 }}
             value={keyword}
@@ -450,11 +450,11 @@ export const DashboardPage: React.FC = () => {
       {filtered.length === 0 && !loading ? (
         <Card className="apple-card" style={{ borderRadius: 20 }}>
           <div style={{ textAlign: "center", padding: "46px 20px" }}>
-            <div style={{ fontSize: 44, color: "#0071e3", marginBottom: 14 }}><RocketOutlined /></div>
+            <div style={{ fontSize: 44, color: "var(--apple-blue)", marginBottom: 14 }}><RocketOutlined /></div>
             <h3 style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.02em", margin: "0 0 8px 0" }}>
               {projects.length === 0 ? "欢迎使用 LocalDeploy" : "没有匹配的项目"}
             </h3>
-            <p style={{ color: "#6e6e73", maxWidth: 540, margin: "0 auto 24px auto", lineHeight: 1.7 }}>
+            <p style={{ color: "var(--apple-text-secondary)", maxWidth: 540, margin: "0 auto 24px auto", lineHeight: 1.7 }}>
               {projects.length === 0
                 ? "只需三步即可开启一键部署：① 在「服务器管理」添加 Linux 服务器 ② 选择本地项目目录（自动识别 SpringBoot / 前端 / Python）③ 点击「立即部署」并在控制台查看实时日志。"
                 : "试试清空搜索关键字或筛选条件。"}

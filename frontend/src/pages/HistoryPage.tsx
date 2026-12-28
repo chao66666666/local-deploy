@@ -147,7 +147,7 @@ export const HistoryPage: React.FC = () => {
           columns={[
             { title: "开始时间", dataIndex: "startTime", width: 170, render: (s: string) => formatTimeShort(s) },
             { title: "项目", dataIndex: "projectName", width: 190, render: (v: string) => <strong>{v}</strong> },
-            { title: "服务器", width: 180, render: (_, r) => <div>{r.serverName}<div style={{ fontSize: 11.5, color: "#86868b" }}>{r.serverHost}</div></div> },
+            { title: "服务器", width: 180, render: (_, r) => <div>{r.serverName}<div style={{ fontSize: 11.5, color: "var(--apple-text-tertiary)" }}>{r.serverHost}</div></div> },
             {
               title: "触发方式", dataIndex: "triggerType", width: 110,
               render: (t: string) => (
@@ -166,7 +166,7 @@ export const HistoryPage: React.FC = () => {
             },
             {
               title: "错误信息 / 备注", dataIndex: "errorMessage",
-              render: (msg: string, r) => msg ? <Tooltip title={msg}><span style={{ color: "#d70015", display: "inline-block", maxWidth: 200 }} className="ellipsis-block">{msg}</span></Tooltip> : <span style={{ color: "#aeaeb2" }}>{r.backupPath ? "含备份" : "-"}</span>,
+              render: (msg: string, r) => msg ? <Tooltip title={msg}><span style={{ color: "var(--apple-red-text)", display: "inline-block", maxWidth: 200 }} className="ellipsis-block">{msg}</span></Tooltip> : <span style={{ color: "var(--apple-text-muted)" }}>{r.backupPath ? "含备份" : "-"}</span>,
             },
             {
               title: "操作", width: 190, fixed: "right",
@@ -193,13 +193,13 @@ export const HistoryPage: React.FC = () => {
       </Card>
 
       <Drawer
-        title={<Space><HistoryOutlined style={{ color: "#0071e3" }} /><span>部署日志详情 {detail ? `· ${detail.projectName}` : ""}</span></Space>}
+        title={<Space><HistoryOutlined style={{ color: "var(--apple-blue)" }} /><span>部署日志详情 {detail ? `· ${detail.projectName}` : ""}</span></Space>}
         open={detailOpen}
         width={920}
         onClose={() => setDetailOpen(false)}
         footer={
           <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span style={{ fontSize: 12, color: "#86868b" }}>{detail ? `开始于 ${formatTimeShort(detail.startTime)} · 耗时 ${formatDurationMs(detail.durationMs)}` : ""}</span>
+            <span style={{ fontSize: 12, color: "var(--apple-text-tertiary)" }}>{detail ? `开始于 ${formatTimeShort(detail.startTime)} · 耗时 ${formatDurationMs(detail.durationMs)}` : ""}</span>
             <Space>
               {detail && <Button icon={<DownloadOutlined />} onClick={async () => {
                 try {
@@ -215,7 +215,7 @@ export const HistoryPage: React.FC = () => {
         }
       >
         {detailLoading || !detail ? (
-          <div style={{ padding: 40, textAlign: "center", color: "#86868b" }}>正在加载日志...</div>
+          <div style={{ padding: 40, textAlign: "center", color: "var(--apple-text-tertiary)" }}>正在加载日志...</div>
         ) : (
           <div>
             <Space wrap size={10} style={{ marginBottom: 12 }}>
@@ -223,16 +223,16 @@ export const HistoryPage: React.FC = () => {
                 {getStatusMeta(detail.status).label}
               </span>
               <Tag style={{ borderRadius: 6 }}>{triggerTypeLabel(detail.triggerType)}</Tag>
-              <span style={{ fontSize: 12.5, color: "#6e6e73" }}>服务器：{detail.serverName} ({detail.serverHost})</span>
-              {detail.backupPath && <span style={{ fontSize: 12, color: "#248a3d" }}>备份位置：{detail.backupPath}</span>}
+              <span style={{ fontSize: 12.5, color: "var(--apple-text-secondary)" }}>服务器：{detail.serverName} ({detail.serverHost})</span>
+              {detail.backupPath && <span style={{ fontSize: 12, color: "var(--apple-green-text)" }}>备份位置：{detail.backupPath}</span>}
             </Space>
             {detail.steps && detail.steps.length > 0 && (
-              <div style={{ marginBottom: 12, fontSize: 12.5, color: "#6e6e73" }}>
+              <div style={{ marginBottom: 12, fontSize: 12.5, color: "var(--apple-text-secondary)" }}>
                 <strong>步骤快照：</strong>{detail.steps.map((s) => `${s.name}${s.enabled ? "" : "（未启用）"}`).join(" → ")}
               </div>
             )}
             {detail.errorMessage && (
-              <div style={{ marginBottom: 12, padding: "10px 14px", background: "rgba(255,59,48,0.08)", color: "#d70015", borderRadius: 10, fontSize: 13 }}>
+              <div style={{ marginBottom: 12, padding: "10px 14px", background: "var(--apple-red-soft-bg)", color: "var(--apple-red-text)", borderRadius: 10, fontSize: 13 }}>
                 失败原因：{detail.errorMessage}
               </div>
             )}

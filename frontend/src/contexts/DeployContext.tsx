@@ -67,7 +67,7 @@ export const DeployProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         key,
         message: (
           <span>
-            <Tag color={meta.color} style={{ marginRight: 8, borderRadius: 6 }}>{ev.status === "success" ? "部署成功" : ev.status === "canceled" ? "已取消" : "部署失败"}</Tag>
+            <Tag color={meta.solidColor} style={{ marginRight: 8, borderRadius: 6 }}>{ev.status === "success" ? "部署成功" : ev.status === "canceled" ? "已取消" : "部署失败"}</Tag>
             <strong>{ev.projectName}</strong>
           </span>
         ),

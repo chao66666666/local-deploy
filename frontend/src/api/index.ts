@@ -139,9 +139,10 @@ export const api = {
   // 设置
   getSettings: (): Promise<AppSettings> =>
     run(() => SettingService.GetSettings()).then((r) => r ?? {
-      mvnArgs: "-DskipTests", defaultTailDurationSec: 60, maxLogLines: 10000, defaultKeepBackups: 5, recentLogPaths: [],
+      mvnArgs: "-DskipTests", defaultTailDurationSec: 60, maxLogLines: 10000, defaultKeepBackups: 5, recentLogPaths: [], themeMode: "dark",
     }),
   saveSettings: (s: AppSettings) => run(() => SettingService.SaveSettings(s)),
+  saveThemeMode: (themeMode: string) => run(() => SettingService.SetThemeMode(themeMode)),
   rememberLogPath: (p: string) => run(() => SettingService.RememberLogPath(p)),
   getDataInfo: (): Promise<DataInfo> =>
     run(() => SettingService.GetDataInfo()).then((r) => r ?? { dbPath: "", dataDir: "", version: "1.0.0" }),

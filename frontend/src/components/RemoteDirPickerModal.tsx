@@ -157,7 +157,7 @@ export const RemoteDirPickerModal: React.FC<RemoteDirPickerModalProps> = ({
     <Modal
       title={
         <Space>
-          <FolderOpenOutlined style={{ color: "#0071e3" }} />
+          <FolderOpenOutlined style={{ color: "var(--apple-blue)" }} />
           <span>{mode === "file" ? "选择服务器上的文件" : "选择服务器上的目录"}</span>
         </Space>
       }
@@ -171,7 +171,7 @@ export const RemoteDirPickerModal: React.FC<RemoteDirPickerModalProps> = ({
     >
       {!curServerId ? (
         <div style={{ padding: "16px 0 8px 0" }}>
-          <div style={{ marginBottom: 8, color: "#6e6e73" }}>请先在下方选择要浏览的远程服务器：</div>
+          <div style={{ marginBottom: 8, color: "var(--apple-text-secondary)" }}>请先在下方选择要浏览的远程服务器：</div>
           <Select
             style={{ width: "100%" }}
             placeholder="选择服务器"
@@ -267,7 +267,7 @@ export const RemoteDirPickerModal: React.FC<RemoteDirPickerModalProps> = ({
                 dataIndex: "name",
                 render: (text: string, r) => (
                   <Space size={8}>
-                    {r.isDir ? <FolderOpenOutlined style={{ color: "#0071e3", fontSize: 15 }} /> : <FileOutlined style={{ color: "#86868b", fontSize: 14 }} />}
+                    {r.isDir ? <FolderOpenOutlined style={{ color: "var(--apple-blue)", fontSize: 15 }} /> : <FileOutlined style={{ color: "var(--apple-text-tertiary)", fontSize: 14 }} />}
                     <span style={{ fontWeight: r.isDir ? 500 : 400 }}>{text}</span>
                   </Space>
                 ),
@@ -283,7 +283,7 @@ export const RemoteDirPickerModal: React.FC<RemoteDirPickerModalProps> = ({
           />
 
           <div style={{ marginTop: 14, padding: "10px 12px", background: "var(--lg-inset-bg)", borderRadius: 12, display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ fontSize: 12.5, color: "#6e6e73", flexShrink: 0 }}>将选择：</span>
+            <span style={{ fontSize: 12.5, color: "var(--apple-text-secondary)", flexShrink: 0 }}>将选择：</span>
             <Tooltip title="可直接编辑路径">
               <Input
                 size="small"

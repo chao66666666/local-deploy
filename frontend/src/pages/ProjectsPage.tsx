@@ -70,10 +70,10 @@ export const ProjectsPage: React.FC = () => {
       </div>
 
       <Card className="apple-card" styles={{ body: { padding: 0 } }}>
-        <div style={{ padding: "14px 18px", display: "flex", gap: 10, flexWrap: "wrap", borderBottom: "1px solid rgba(0,0,0,0.05)" }}>
+        <div style={{ padding: "14px 18px", display: "flex", gap: 10, flexWrap: "wrap", borderBottom: "1px solid var(--apple-hairline)" }}>
           <Input
             allowClear
-            prefix={<SearchOutlined style={{ color: "#86868b" }} />}
+            prefix={<SearchOutlined style={{ color: "var(--apple-text-tertiary)" }} />}
             placeholder="搜索项目名、本地或远程目录..."
             style={{ width: 280 }}
             value={keyword}
@@ -106,7 +106,7 @@ export const ProjectsPage: React.FC = () => {
                   <ProjectTypeBadge type={p.type} size={32} />
                   <div>
                     <div style={{ fontWeight: 600 }}>{v}</div>
-                    <div style={{ fontSize: 11.5, color: "#86868b" }}>{p.tag || "未设置环境标签"}</div>
+                    <div style={{ fontSize: 11.5, color: "var(--apple-text-tertiary)" }}>{p.tag || "未设置环境标签"}</div>
                   </div>
                 </Space>
               ),
@@ -117,14 +117,14 @@ export const ProjectsPage: React.FC = () => {
               render: (_, p) => (
                 <div style={{ fontSize: 12, lineHeight: 1.6 }}>
                   <Tooltip title={p.localPath}><div className="mono-text" style={{ maxWidth: 260 }}>本地：{p.localPath}</div></Tooltip>
-                  <Tooltip title={p.targetDir}><div className="mono-text" style={{ maxWidth: 260, color: "#0071e3" }}>远端：{p.targetDir}</div></Tooltip>
+                  <Tooltip title={p.targetDir}><div className="mono-text" style={{ maxWidth: 260, color: "var(--apple-blue)" }}>远端：{p.targetDir}</div></Tooltip>
                 </div>
               ),
             },
             {
               title: "服务器",
               width: 200,
-              render: (_, p) => <div><div>{p.serverName}</div><div style={{ fontSize: 11.5, color: "#86868b" }}>{p.serverUsername}@{p.serverHost}</div></div>,
+              render: (_, p) => <div><div>{p.serverName}</div><div style={{ fontSize: 11.5, color: "var(--apple-text-tertiary)" }}>{p.serverUsername}@{p.serverHost}</div></div>,
             },
             {
               title: "最近部署",

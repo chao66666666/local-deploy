@@ -42,8 +42,8 @@ interface StepFieldsProps {
 const VarHintBar: React.FC = () => {
   const { message } = App.useApp();
   return (
-    <div style={{ background: "rgba(0,113,227,0.04)", borderRadius: 10, padding: "8px 10px", marginBottom: 12 }}>
-      <div style={{ fontSize: 12, color: "#6e6e73", marginBottom: 4, display: "flex", alignItems: "center", gap: 5 }}>
+    <div style={{ background: "var(--apple-blue-tint-bg)", borderRadius: 10, padding: "8px 10px", marginBottom: 12 }}>
+      <div style={{ fontSize: 12, color: "var(--apple-text-secondary)", marginBottom: 4, display: "flex", alignItems: "center", gap: 5 }}>
         <FunctionOutlined />
         <span>可用变量</span>
         <HelpTip title="点击变量即可复制，粘贴到命令/路径/脚本中会自动替换；bash 自身变量如 ${HOME} 不受影响。" />
@@ -202,7 +202,7 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
             tooltip="排除虚拟环境、缓存等目录，支持通配符"
             extra={
               <div style={{ marginTop: 4 }}>
-                <span style={{ fontSize: 12, color: "#86868b", marginRight: 6 }}>快捷添加：</span>
+                <span style={{ fontSize: 12, color: "var(--apple-text-tertiary)", marginRight: 6 }}>快捷添加：</span>
                 {quickExcludeTags.map((tag) => (
                   <Button
                     key={tag}
@@ -284,7 +284,7 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
               </Form.Item>
             </Col>
           </Row>
-          <div style={{ background: "var(--lg-inset-bg)", border: "1px solid rgba(255,255,255,0.5)", borderRadius: 14, padding: "12px 14px", marginBottom: 12 }}>
+          <div style={{ background: "var(--lg-inset-bg)", border: "1px solid var(--apple-inset-border)", borderRadius: 14, padding: "12px 14px", marginBottom: 12 }}>
             <Row gutter={[16, 12]}>
               <Col span={8}>
                 <Space direction="vertical" size={2}>
@@ -423,7 +423,7 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
 
       <Divider style={{ margin: "4px 0 12px 0" }} />
       <Space size={24}>
-        <span style={{ fontSize: 12.5, color: "#6e6e73" }}>
+        <span style={{ fontSize: 12.5, color: "var(--apple-text-secondary)" }}>
           步骤类型：{meta.label}
         </span>
         <Space size={8}>
@@ -433,7 +433,7 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
             onChange={(v) => updateStep({ continueOnError: v })}
           />
           <Tooltip title="开启后，该步骤报错不会中断整条流水线，后续步骤仍会继续执行">
-            <span style={{ fontSize: 12.5, color: "#6e6e73" }}>失败后继续执行下一步</span>
+            <span style={{ fontSize: 12.5, color: "var(--apple-text-secondary)" }}>失败后继续执行下一步</span>
           </Tooltip>
         </Space>
       </Space>

@@ -38,6 +38,39 @@
   --lg-subcard-bg: rgba(255, 255, 255, 0.54);
   --lg-control-bg: rgba(255, 255, 255, 0.52);
   --lg-control-border: rgba(110, 120, 150, 0.22);
+
+  /* 语义色令牌：供组件内联样式引用，暗色模式下随根属性自动切换 */
+  --apple-divider: #d2d2d7;
+  --apple-icon-muted: #c7c7cc;
+  --apple-text-muted: #aeaeb2;
+  --apple-red-text: #d70015;
+  --apple-red-soft: rgba(255, 59, 48, 0.1);
+  --apple-red-soft-bg: rgba(255, 59, 48, 0.08);
+  --apple-neutral-soft: rgba(0, 0, 0, 0.05);
+  --apple-hairline: rgba(0, 0, 0, 0.05);
+  --apple-inset-border: rgba(255, 255, 255, 0.5);
+  --apple-subcard-border: rgba(255, 255, 255, 0.6);
+  --apple-glass-strip-bg: rgba(255, 255, 255, 0.5);
+  --apple-glass-strip-border: rgba(255, 255, 255, 0.65);
+  --apple-glass-strip-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 24px rgba(51, 65, 120, 0.06);
+  --apple-step-cell-bg: rgba(255, 255, 255, 0.42);
+  --apple-step-cell-muted-bg: rgba(255, 255, 255, 0.24);
+  --apple-blue-tint-bg: rgba(0, 113, 227, 0.04);
+  --apple-blue-tint-border: rgba(0, 113, 227, 0.18);
+
+  /* 部署状态标签色（浅色与原 STATUS_MAP 一致） */
+  --status-neutral-text: #86868b;
+  --status-neutral-bg: rgba(134, 134, 139, 0.12);
+  --status-running-text: #0071e3;
+  --status-running-bg: rgba(0, 113, 227, 0.11);
+  --status-success-text: #248a3d;
+  --status-success-bg: rgba(52, 199, 89, 0.14);
+  --status-failed-text: #d70015;
+  --status-failed-bg: rgba(255, 59, 48, 0.12);
+  --status-canceled-text: #c93400;
+  --status-canceled-bg: rgba(255, 149, 0, 0.14);
+  --status-rollback-text: #7c3aed;
+  --status-rollback-bg: rgba(124, 58, 237, 0.12);
 }
 
 * {
@@ -1255,6 +1288,8 @@ body::after {
   color: var(--apple-text-secondary) !important;
   height: 32px;
   line-height: 30px;
+  white-space: nowrap;
+  letter-spacing: normal;
   font-weight: 500;
   box-shadow: none !important;
   transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.2s ease !important;
@@ -1423,4 +1458,656 @@ body::after {
   .apple-card {
     background: #ffffff !important;
   }
+}
+
+/* ==========================================================================
+   深色主题（html[data-theme="dark"]）
+   说明：
+   1. 选择器带 html[data-theme="dark"] 前缀，特异性高于普通类与原有 !important 规则，集中覆写即可生效
+   2. 仅覆写颜色/背景/边框/阴影，不改 backdrop-filter（保持与浅色一致的玻璃模糊层级及无障碍降级）
+   3. 新增 backdrop-filter 一律只写无前缀属性，规避构建压缩器误删标准属性
+   4. LogConsole、深色 Tooltip 本身已是深色，保持原样以保证可读性
+   ========================================================================== */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --apple-bg: transparent;
+  --apple-surface: rgba(30, 33, 46, 0.58);
+  --apple-text: #f2f2f7;
+  --apple-text-secondary: #b4b4c0;
+  --apple-text-tertiary: #9d9daa;
+  --apple-blue: #2b95ff;
+  --apple-blue-hover: #4da8ff;
+  --apple-blue-active: #0a84ff;
+  --apple-blue-soft: rgba(43, 149, 255, 0.16);
+  --apple-border: rgba(255, 255, 255, 0.12);
+  --apple-border-strong: rgba(255, 255, 255, 0.18);
+  --apple-green-text: #30d158;
+  --apple-shadow-sm: 0 8px 28px rgba(0, 0, 0, 0.32), 0 2px 6px rgba(0, 0, 0, 0.24);
+  --apple-shadow-md: 0 16px 40px rgba(0, 0, 0, 0.42), 0 4px 12px rgba(0, 0, 0, 0.28);
+  --apple-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.55);
+  --lg-rim-border: rgba(255, 255, 255, 0.13);
+  --lg-specular-inset:
+    inset 0 1px 1px rgba(255, 255, 255, 0.12),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.04),
+    inset 1px 0 0 rgba(255, 255, 255, 0.06),
+    inset -1px 0 0 rgba(255, 255, 255, 0.06);
+  --lg-inset-bg: rgba(255, 255, 255, 0.055);
+  --lg-subcard-bg: rgba(255, 255, 255, 0.07);
+  --lg-control-bg: rgba(255, 255, 255, 0.08);
+  --lg-control-border: rgba(255, 255, 255, 0.14);
+
+  --apple-divider: rgba(255, 255, 255, 0.18);
+  --apple-icon-muted: rgba(255, 255, 255, 0.26);
+  --apple-text-muted: rgba(255, 255, 255, 0.32);
+  --apple-red-text: #ff6961;
+  --apple-red-soft: rgba(255, 69, 58, 0.18);
+  --apple-red-soft-bg: rgba(255, 69, 58, 0.14);
+  --apple-neutral-soft: rgba(255, 255, 255, 0.08);
+  --apple-hairline: rgba(255, 255, 255, 0.09);
+  --apple-inset-border: rgba(255, 255, 255, 0.12);
+  --apple-subcard-border: rgba(255, 255, 255, 0.13);
+  --apple-glass-strip-bg: rgba(255, 255, 255, 0.07);
+  --apple-glass-strip-border: rgba(255, 255, 255, 0.13);
+  --apple-glass-strip-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 24px rgba(0, 0, 0, 0.24);
+  --apple-step-cell-bg: rgba(255, 255, 255, 0.07);
+  --apple-step-cell-muted-bg: rgba(255, 255, 255, 0.035);
+  --apple-blue-tint-bg: rgba(43, 149, 255, 0.1);
+  --apple-blue-tint-border: rgba(43, 149, 255, 0.3);
+
+  --status-neutral-text: #a1a1aa;
+  --status-neutral-bg: rgba(161, 161, 170, 0.16);
+  --status-running-text: #4da8ff;
+  --status-running-bg: rgba(43, 149, 255, 0.18);
+  --status-success-text: #30d158;
+  --status-success-bg: rgba(48, 209, 88, 0.16);
+  --status-failed-text: #ff6961;
+  --status-failed-bg: rgba(255, 69, 58, 0.16);
+  --status-canceled-text: #ffb340;
+  --status-canceled-bg: rgba(255, 159, 10, 0.18);
+  --status-rollback-text: #b58cff;
+  --status-rollback-bg: rgba(181, 140, 255, 0.18);
+
+  background: #0f121a;
+}
+
+/* 底层暗色环境光：深空灰蓝底 + 低饱和冷彩柔光，让玻璃依然透色但不刺眼 */
+html[data-theme="dark"] body::before {
+  background:
+    radial-gradient(58% 65% at 8% 12%, rgba(52, 112, 255, 0.22) 0%, rgba(52, 112, 255, 0) 70%),
+    radial-gradient(50% 55% at 42% 6%, rgba(178, 88, 205, 0.15) 0%, rgba(178, 88, 205, 0) 72%),
+    radial-gradient(55% 60% at 92% 88%, rgba(45, 185, 172, 0.14) 0%, rgba(45, 185, 172, 0) 72%),
+    radial-gradient(48% 55% at 6% 94%, rgba(108, 84, 232, 0.2) 0%, rgba(108, 84, 232, 0) 72%),
+    radial-gradient(40% 40% at 72% 46%, rgba(240, 160, 80, 0.08) 0%, rgba(240, 160, 80, 0) 70%),
+    linear-gradient(135deg, #10131c 0%, #151222 45%, #0f1a1d 100%);
+}
+
+html[data-theme="dark"] body::after {
+  background:
+    radial-gradient(34% 34% at 24% 32%, rgba(70, 130, 255, 0.13) 0%, rgba(70, 130, 255, 0) 70%),
+    radial-gradient(30% 32% at 68% 26%, rgba(205, 95, 165, 0.09) 0%, rgba(205, 95, 165, 0) 70%),
+    radial-gradient(36% 36% at 56% 74%, rgba(60, 200, 190, 0.09) 0%, rgba(60, 200, 190, 0) 70%);
+}
+
+/* 侧边栏与顶栏 */
+html[data-theme="dark"] .apple-sider {
+  background: linear-gradient(180deg, rgba(27, 30, 43, 0.64) 0%, rgba(23, 26, 37, 0.5) 100%) !important;
+  border-right-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.25), 8px 0 32px rgba(0, 0, 0, 0.24);
+}
+
+html[data-theme="dark"] .apple-menu .ant-menu-item {
+  color: #d1d1d6;
+}
+
+html[data-theme="dark"] .apple-menu .ant-menu-item:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: var(--apple-text) !important;
+}
+
+html[data-theme="dark"] .apple-menu .ant-menu-item-selected {
+  background: linear-gradient(135deg, rgba(43, 149, 255, 0.24) 0%, rgba(43, 149, 255, 0.12) 100%) !important;
+  border-color: rgba(43, 149, 255, 0.32) !important;
+  color: #5cadff !important;
+  box-shadow:
+    0 6px 18px rgba(10, 132, 255, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+}
+
+html[data-theme="dark"] .sider-footer {
+  border-top-color: rgba(255, 255, 255, 0.08);
+  background: rgba(20, 23, 33, 0.42);
+}
+
+html[data-theme="dark"] .apple-header {
+  background: linear-gradient(180deg, rgba(27, 30, 43, 0.68) 0%, rgba(23, 26, 37, 0.5) 100%) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+}
+
+html[data-theme="dark"] .glass-icon-btn {
+  color: var(--apple-text) !important;
+}
+
+html[data-theme="dark"] .glass-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] .glass-chip-btn {
+  color: var(--apple-text-secondary) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+html[data-theme="dark"] .glass-chip-btn .anticon {
+  color: var(--apple-text-tertiary);
+}
+
+html[data-theme="dark"] .glass-chip-btn:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: var(--apple-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 3px 10px rgba(0, 0, 0, 0.28);
+}
+
+/* 页面标题与玻璃卡片 */
+html[data-theme="dark"] .page-title {
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme="dark"] .apple-card {
+  background: linear-gradient(145deg, rgba(34, 38, 53, 0.72) 0%, rgba(24, 27, 39, 0.58) 100%) !important;
+}
+
+html[data-theme="dark"] .apple-card .ant-card-head {
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-theme="dark"] .apple-card-hover:hover {
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.16),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+    0 20px 44px rgba(10, 132, 255, 0.16),
+    0 6px 16px rgba(0, 0, 0, 0.28) !important;
+}
+
+html[data-theme="dark"] .icon-badge {
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 2px 6px rgba(0, 0, 0, 0.24);
+}
+
+/* 按钮 */
+html[data-theme="dark"] .ant-btn-primary:not(.ant-btn-background-ghost) {
+  background: linear-gradient(180deg, #1f8fff 0%, #0a6cff 100%) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+html[data-theme="dark"] .ant-btn-primary:not(.ant-btn-background-ghost):hover:not(:disabled) {
+  background: linear-gradient(180deg, #42a2ff 0%, #1f7dff 100%) !important;
+}
+
+html[data-theme="dark"] .ant-btn-primary:not(.ant-btn-background-ghost):disabled {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: rgba(255, 255, 255, 0.4) !important;
+}
+
+html[data-theme="dark"] .ant-btn-primary.ant-btn-background-ghost {
+  background: rgba(43, 149, 255, 0.13) !important;
+  border-color: rgba(43, 149, 255, 0.38) !important;
+  color: var(--apple-blue) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 2px 8px rgba(0, 0, 0, 0.2) !important;
+}
+
+html[data-theme="dark"] .ant-btn-primary.ant-btn-background-ghost:hover:not(:disabled) {
+  background: rgba(43, 149, 255, 0.22) !important;
+  border-color: rgba(43, 149, 255, 0.56) !important;
+  color: var(--apple-blue-hover) !important;
+}
+
+html[data-theme="dark"] .ant-btn-primary.ant-btn-background-ghost:disabled {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: rgba(255, 255, 255, 0.3) !important;
+}
+
+html[data-theme="dark"] .ant-btn-default:not(.ant-btn-dangerous):not(.ant-btn-link):not(.ant-btn-text) {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.15),
+    0 2px 8px rgba(0, 0, 0, 0.2) !important;
+  color: var(--apple-text);
+}
+
+html[data-theme="dark"] .ant-btn-default:not(.ant-btn-dangerous):not(.ant-btn-link):not(.ant-btn-text):hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(43, 149, 255, 0.5) !important;
+  color: var(--apple-blue-hover) !important;
+}
+
+html[data-theme="dark"] .ant-btn-default.ant-btn-dangerous {
+  background: rgba(255, 69, 58, 0.12) !important;
+  border-color: rgba(255, 69, 58, 0.3) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+  color: var(--apple-red-text) !important;
+}
+
+html[data-theme="dark"] .ant-btn-default.ant-btn-dangerous:hover:not(:disabled) {
+  background: rgba(255, 69, 58, 0.2) !important;
+  border-color: rgba(255, 69, 58, 0.45) !important;
+}
+
+html[data-theme="dark"] .ant-btn-text:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* 输入控件：暗色磨砂槽，affix 内部 input 保持透明避免双层灰框 */
+html[data-theme="dark"] .ant-input,
+html[data-theme="dark"] .ant-input-affix-wrapper,
+html[data-theme="dark"] .ant-select .ant-select-selector,
+html[data-theme="dark"] .ant-select-selector,
+html[data-theme="dark"] .ant-input-number,
+html[data-theme="dark"] .ant-picker {
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.26), 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+html[data-theme="dark"] .ant-input-affix-wrapper > .ant-input,
+html[data-theme="dark"] .ant-input-affix-wrapper > .ant-input:hover,
+html[data-theme="dark"] .ant-input-affix-wrapper > .ant-input:focus,
+html[data-theme="dark"] .ant-input-affix-wrapper-focused > .ant-input,
+html[data-theme="dark"] .ant-input-affix-wrapper-focused > .ant-input:focus {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .ant-input:hover,
+html[data-theme="dark"] .ant-input-affix-wrapper:hover,
+html[data-theme="dark"] .ant-select:not(.ant-select-disabled):hover .ant-select-selector,
+html[data-theme="dark"] .ant-select-selector:hover,
+html[data-theme="dark"] .ant-input-number:hover,
+html[data-theme="dark"] .ant-picker:hover {
+  border-color: rgba(43, 149, 255, 0.45) !important;
+}
+
+html[data-theme="dark"] .ant-input:focus,
+html[data-theme="dark"] .ant-input-affix-wrapper-focused,
+html[data-theme="dark"] .ant-select-focused .ant-select-selector,
+html[data-theme="dark"] .ant-input-number-focused,
+html[data-theme="dark"] .ant-picker-focused {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: var(--apple-blue) !important;
+  box-shadow: 0 0 0 4px rgba(43, 149, 255, 0.2), inset 0 1px 2px rgba(0, 0, 0, 0.2) !important;
+}
+
+html[data-theme="dark"] .ant-input::placeholder,
+html[data-theme="dark"] .ant-input-affix-wrapper input::placeholder {
+  color: #767680;
+}
+
+html[data-theme="dark"] .ant-input-number-handler-wrap {
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* 表格与分页 */
+html[data-theme="dark"] .ant-table-wrapper .ant-table-thead > tr > th {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+  color: #b4b4c0 !important;
+}
+
+html[data-theme="dark"] .ant-table-wrapper .ant-table-thead > tr > th::before {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+html[data-theme="dark"] .ant-table-wrapper .ant-table-tbody > tr > td {
+  border-bottom-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+html[data-theme="dark"] .ant-table-wrapper .ant-table-tbody > tr.ant-table-row:hover > td {
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+html[data-theme="dark"] .ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected > td,
+html[data-theme="dark"] .ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected:hover > td {
+  background: rgba(43, 149, 255, 0.14) !important;
+}
+
+html[data-theme="dark"] .ant-table-wrapper .ant-table-tbody > tr.ant-table-placeholder > td {
+  background: transparent !important;
+  border-bottom-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+html[data-theme="dark"] .ant-pagination .ant-pagination-item {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+html[data-theme="dark"] .ant-pagination .ant-pagination-item-active {
+  background: rgba(43, 149, 255, 0.2) !important;
+  border-color: rgba(43, 149, 255, 0.45) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+html[data-theme="dark"] .ant-pagination .ant-pagination-item-active a {
+  color: var(--apple-blue) !important;
+}
+
+/* Tabs */
+html[data-theme="dark"] .ant-tabs .ant-tabs-nav::before {
+  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html[data-theme="dark"] .ant-tabs-card .ant-tabs-tab {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html[data-theme="dark"] .ant-tabs-card .ant-tabs-tab-active {
+  background: rgba(255, 255, 255, 0.13) !important;
+}
+
+/* Modal：深色雾面模糊遮罩 + 高透暗色玻璃面板（面板本身不叠加 blur） */
+html[data-theme="dark"] .ant-modal-mask {
+  background: rgba(10, 14, 26, 0.42) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+}
+
+html[data-theme="dark"] .ant-modal-content {
+  background:
+    radial-gradient(130% 90% at 0% 0%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(145deg, rgba(38, 42, 58, 0.86) 0%, rgba(27, 30, 43, 0.82) 100%) !important;
+  backdrop-filter: none !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.14),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.05),
+    inset 1px 0 1px rgba(255, 255, 255, 0.06),
+    inset -1px 0 1px rgba(255, 255, 255, 0.06),
+    0 32px 80px rgba(0, 0, 0, 0.56),
+    0 8px 24px rgba(0, 0, 0, 0.32) !important;
+  color: var(--apple-text) !important;
+}
+
+html[data-theme="dark"] .ant-modal-footer {
+  border-top-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html[data-theme="dark"] .ant-modal-close {
+  color: var(--apple-text-secondary) !important;
+}
+
+html[data-theme="dark"] .ant-modal-close:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: var(--apple-text) !important;
+}
+
+/* Drawer */
+html[data-theme="dark"] .ant-drawer-mask {
+  background: rgba(10, 14, 26, 0.42) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+}
+
+html[data-theme="dark"] .ant-drawer-content {
+  background:
+    radial-gradient(110% 45% at 50% 0%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(160deg, rgba(39, 43, 60, 0.88) 0%, rgba(26, 29, 42, 0.86) 100%) !important;
+  backdrop-filter: none !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    inset 1.5px 0 1px rgba(255, 255, 255, 0.12),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.12),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.05),
+    0 16px 48px rgba(0, 0, 0, 0.48),
+    -8px 0 28px rgba(0, 0, 0, 0.3) !important;
+  color: var(--apple-text) !important;
+}
+
+html[data-theme="dark"] .ant-drawer-body .ant-input,
+html[data-theme="dark"] .ant-drawer-body .ant-input-affix-wrapper,
+html[data-theme="dark"] .ant-drawer-body .ant-select-selector,
+html[data-theme="dark"] .ant-drawer-body .ant-input-number,
+html[data-theme="dark"] .ant-drawer-body .ant-picker,
+html[data-theme="dark"] .ant-modal-body .ant-input,
+html[data-theme="dark"] .ant-modal-body .ant-input-affix-wrapper,
+html[data-theme="dark"] .ant-modal-body .ant-select-selector,
+html[data-theme="dark"] .ant-modal-body .ant-input-number,
+html[data-theme="dark"] .ant-modal-body .ant-picker {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.24) !important;
+}
+
+html[data-theme="dark"] .ant-drawer-body .ant-input:focus,
+html[data-theme="dark"] .ant-drawer-body .ant-input-affix-wrapper-focused,
+html[data-theme="dark"] .ant-drawer-body .ant-select-focused .ant-select-selector,
+html[data-theme="dark"] .ant-modal-body .ant-input:focus,
+html[data-theme="dark"] .ant-modal-body .ant-input-affix-wrapper-focused,
+html[data-theme="dark"] .ant-modal-body .ant-select-focused .ant-select-selector {
+  background: rgba(255, 255, 255, 0.11) !important;
+  border-color: var(--apple-blue) !important;
+}
+
+html[data-theme="dark"] .ant-drawer-body .apple-card {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.04)) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+    0 6px 20px rgba(0, 0, 0, 0.2) !important;
+}
+
+html[data-theme="dark"] .ant-drawer-body .apple-card .ant-card-head {
+  border-bottom-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+html[data-theme="dark"] .ant-drawer-header {
+  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html[data-theme="dark"] .ant-drawer-footer {
+  border-top-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* 下拉、浮层与通知 */
+html[data-theme="dark"] .ant-select-dropdown,
+html[data-theme="dark"] .ant-dropdown .ant-dropdown-menu,
+html[data-theme="dark"] .ant-picker-dropdown .ant-picker-panel-container {
+  background: rgba(36, 40, 54, 0.94) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 14px 38px rgba(0, 0, 0, 0.48) !important;
+}
+
+html[data-theme="dark"] .ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item:hover {
+  background: rgba(43, 149, 255, 0.14) !important;
+}
+
+html[data-theme="dark"] .ant-select-dropdown .ant-select-item-option:not(.ant-select-item-option-disabled):not(.ant-select-item-option-selected) {
+  color: #ececf2;
+}
+
+html[data-theme="dark"] .ant-select-dropdown .ant-select-item-option-active:not(.ant-select-item-option-selected) {
+  background: rgba(255, 255, 255, 0.09) !important;
+}
+
+html[data-theme="dark"] .ant-select-dropdown .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+  background: rgba(43, 149, 255, 0.2) !important;
+  color: var(--apple-blue) !important;
+}
+
+html[data-theme="dark"] .ant-popover .ant-popover-inner {
+  background: rgba(36, 40, 54, 0.95) !important;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+}
+
+html[data-theme="dark"] .ant-popover {
+  --antd-arrow-background-color: rgba(36, 40, 54, 0.95);
+}
+
+html[data-theme="dark"] .ant-message .ant-message-notice-content {
+  background: rgba(36, 40, 54, 0.94) !important;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 10px 30px rgba(0, 0, 0, 0.4) !important;
+  color: var(--apple-text) !important;
+}
+
+html[data-theme="dark"] .ant-notification .ant-notification-notice {
+  background: rgba(36, 40, 54, 0.94) !important;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 14px 36px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* 深色日志控制台边框在暗色下弱化亮边 */
+html[data-theme="dark"] .log-console-wrap {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* 步骤卡片、代码框与预设卡片 */
+html[data-theme="dark"] .step-card {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+
+html[data-theme="dark"] .step-card:hover {
+  border-color: rgba(43, 149, 255, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 22px rgba(10, 132, 255, 0.16);
+}
+
+html[data-theme="dark"] .step-card-disabled {
+  background: rgba(255, 255, 255, 0.03);
+  opacity: 0.75;
+}
+
+html[data-theme="dark"] .var-pill {
+  background: rgba(43, 149, 255, 0.16);
+}
+
+html[data-theme="dark"] .var-pill:hover {
+  background: rgba(43, 149, 255, 0.26);
+}
+
+html[data-theme="dark"] .code-textarea textarea {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: var(--apple-text) !important;
+}
+
+html[data-theme="dark"] .preset-card-select {
+  border-color: color-mix(in srgb, var(--preset-color) 28%, rgba(255, 255, 255, 0.12)) !important;
+  background:
+    radial-gradient(130% 95% at 8% 0%, color-mix(in srgb, var(--preset-color) 22%, transparent) 0%, rgba(255, 255, 255, 0) 68%),
+    linear-gradient(150deg, rgba(38, 42, 58, 0.8) 0%, rgba(26, 29, 41, 0.68) 100%) !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.12),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.04),
+    inset 1px 0 0 rgba(255, 255, 255, 0.06),
+    0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] .preset-card-select:hover {
+  border-color: color-mix(in srgb, var(--preset-color) 52%, rgba(255, 255, 255, 0.18)) !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.18),
+    0 20px 40px -10px color-mix(in srgb, var(--preset-color) 34%, transparent),
+    0 4px 12px rgba(0, 0, 0, 0.24);
+}
+
+html[data-theme="dark"] .glass-inset {
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.24);
+}
+
+/* Alert */
+html[data-theme="dark"] .ant-alert-warning {
+  background: rgba(255, 159, 10, 0.12) !important;
+  border-color: rgba(255, 159, 10, 0.28) !important;
+}
+
+html[data-theme="dark"] .ant-alert-error {
+  background: rgba(255, 69, 58, 0.12) !important;
+  border-color: rgba(255, 69, 58, 0.28) !important;
+}
+
+html[data-theme="dark"] .ant-alert-info {
+  background: rgba(43, 149, 255, 0.12) !important;
+  border-color: rgba(43, 149, 255, 0.26) !important;
+}
+
+html[data-theme="dark"] .ant-alert-success {
+  background: rgba(48, 209, 88, 0.12) !important;
+  border-color: rgba(48, 209, 88, 0.26) !important;
+}
+
+/* Segmented 与按钮型 Radio.Group：深色胶囊轨道 + 半透明滑块 */
+html[data-theme="dark"] .ant-segmented {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] .ant-segmented .ant-segmented-item-selected {
+  background: #454b60 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-theme="dark"] .ant-segmented .ant-segmented-thumb {
+  background: #454b60 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-theme="dark"] .ant-radio-group:has(.ant-radio-button-wrapper) {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+html[data-theme="dark"] .ant-radio-group:has(.ant-radio-button-wrapper) .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
+  background: #454b60 !important;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+/* 圆点 Radio：未选中为暗色玻璃圈，选中保持白底蓝点（内点色沿用 var(--apple-blue)） */
+html[data-theme="dark"] .ant-radio .ant-radio-inner {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.32) !important;
+}
+
+html[data-theme="dark"] .ant-radio-checked .ant-radio-inner {
+  border-color: rgba(255, 255, 255, 0.85) !important;
+  background: #ffffff !important;
+}
+
+html[data-theme="dark"] .ant-radio-checked .ant-radio-inner::after {
+  background-color: #0a84ff !important;
+}
+
+/* Collapse */
+html[data-theme="dark"] .ant-collapse {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+html[data-theme="dark"] .ant-collapse.ant-collapse-ghost {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html[data-theme="dark"] .ant-collapse > .ant-collapse-item {
+  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html[data-theme="dark"] .ant-collapse > .ant-collapse-item:last-child {
+  border-bottom: none !important;
+}
+
+html[data-theme="dark"] .ant-collapse .ant-collapse-content {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-top-color: rgba(255, 255, 255, 0.1) !important;
 }

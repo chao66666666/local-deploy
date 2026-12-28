@@ -268,7 +268,7 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
         extra={
           step ? (
             <Space size={8}>
-              <span style={{ fontSize: 12, color: "#6e6e73" }}>启用此步骤</span>
+              <span style={{ fontSize: 12, color: "var(--apple-text-secondary)" }}>启用此步骤</span>
               <Switch size="small" checked={step.enabled} onChange={(v) => updateStepAt(index, { ...step, enabled: v })} />
             </Space>
           ) : null
@@ -283,7 +283,7 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
           </div>
         ) : (
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "6px 0" }}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "#86868b" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--apple-text-tertiary)" }}>
               <span>流水线中暂未包含此步骤</span>
               <HelpTip title="可在「流水线编排」中查看当前步骤，或点击右侧按钮恢复此步骤" />
             </span>
@@ -395,7 +395,7 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
         styles={{ body: { paddingBottom: 24 } }}
         footer={
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span style={{ fontSize: 12.5, color: "#6e6e73" }}>
+            <span style={{ fontSize: 12.5, color: "var(--apple-text-secondary)" }}>
               共 {steps.length} 个步骤 · 启用 {enabledCount} 个
             </span>
             <Space>
@@ -408,14 +408,14 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
           </div>
         }
       >
-        <div style={{ background: "var(--lg-inset-bg)", borderRadius: 16, padding: "16px 18px", border: "1px solid rgba(255,255,255,0.5)", marginBottom: 18 }}>
+        <div style={{ background: "var(--lg-inset-bg)", borderRadius: 16, padding: "16px 18px", border: "1px solid var(--apple-inset-border)", marginBottom: 18 }}>
           <Row gutter={[16, 12]}>
             <Col span={12}>
-              <div style={{ fontSize: 12.5, color: "#6e6e73", marginBottom: 6 }}>项目名称 <span style={{ color: "#d70015" }}>*</span></div>
+              <div style={{ fontSize: 12.5, color: "var(--apple-text-secondary)", marginBottom: 6 }}>项目名称 <span style={{ color: "var(--apple-red-text)" }}>*</span></div>
               <Input size="large" value={name} onChange={(e) => setName(e.target.value)} placeholder="例如：genomic-admin 后端" />
             </Col>
             <Col span={12}>
-              <div style={{ fontSize: 12.5, color: "#6e6e73", marginBottom: 6 }}>项目类型模板</div>
+              <div style={{ fontSize: 12.5, color: "var(--apple-text-secondary)", marginBottom: 6 }}>项目类型模板</div>
               <Select
                 size="large"
                 style={{ width: "100%" }}
@@ -425,7 +425,7 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
               />
             </Col>
             <Col span={7}>
-              <div style={{ fontSize: 12.5, color: "#6e6e73", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
+              <div style={{ fontSize: 12.5, color: "var(--apple-text-secondary)", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
                 <span>环境标签</span>
                 <HelpTip title="可选：测试 / 预发 / 生产" />
               </div>
@@ -439,7 +439,7 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
               />
             </Col>
             <Col span={17}>
-              <div style={{ fontSize: 12.5, color: "#6e6e73", marginBottom: 6 }}>目标服务器 <span style={{ color: "#d70015" }}>*</span></div>
+              <div style={{ fontSize: 12.5, color: "var(--apple-text-secondary)", marginBottom: 6 }}>目标服务器 <span style={{ color: "var(--apple-red-text)" }}>*</span></div>
               <Space.Compact style={{ width: "100%" }}>
                 <Select
                   size="large"
@@ -455,12 +455,12 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
               </Space.Compact>
             </Col>
             <Col span={24}>
-              <div style={{ fontSize: 12.5, color: "#6e6e73", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
-                <span>本地项目目录 <span style={{ color: "#d70015" }}>*</span></span>
+              <div style={{ fontSize: 12.5, color: "var(--apple-text-secondary)", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
+                <span>本地项目目录 <span style={{ color: "var(--apple-red-text)" }}>*</span></span>
                 <HelpTip title="SpringBoot 的 pom.xml、前端 package.json 所在目录。选择后会自动识别项目类型与构建脚本。" />
                 {hintMsg && (
                   <Tooltip title={analyzing ? "正在分析目录..." : hintMsg}>
-                    <InfoCircleOutlined style={{ color: "#0071e3" }} />
+                    <InfoCircleOutlined style={{ color: "var(--apple-blue)" }} />
                   </Tooltip>
                 )}
               </div>
@@ -486,19 +486,19 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
                   padding: "10px 14px",
                   background: "var(--lg-subcard-bg)",
                   borderRadius: 14,
-                  border: "1px solid rgba(255,255,255,0.6)",
+                  border: "1px solid var(--apple-subcard-border)",
                 }}
               >
                 <Switch checked={autoGitPull} onChange={setAutoGitPull} />
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600, color: "#1d1d1f" }}>打包前自动执行 git pull</span>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: "var(--apple-text)" }}>打包前自动执行 git pull</span>
                   <HelpTip title="部署开始时在本地项目目录执行 git pull 拉取最新代码；无论成功还是失败都不会影响后续流水线执行（仅记录日志）。" />
                 </div>
               </div>
             </Col>
             <Col span={12}>
-              <div style={{ fontSize: 12.5, color: "#6e6e73", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
-                <span>远程目标目录 <span style={{ color: "#d70015" }}>*</span></span>
+              <div style={{ fontSize: 12.5, color: "var(--apple-text-secondary)", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
+                <span>远程目标目录 <span style={{ color: "var(--apple-red-text)" }}>*</span></span>
                 <HelpTip title="填写 Linux 绝对路径，需以 / 开头" />
               </div>
               <Space.Compact style={{ width: "100%" }}>
@@ -519,7 +519,7 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
               </Space.Compact>
             </Col>
             <Col span={12}>
-              <div style={{ fontSize: 12.5, color: "#6e6e73", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
+              <div style={{ fontSize: 12.5, color: "var(--apple-text-secondary)", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
                 <span>远程日志路径</span>
                 <HelpTip title="填目录（如 /app/logs/genomic-admin）会自动追踪目录下最新修改的 .log 文件，跨天滚动出新文件时自动切换；填具体 .log 文件路径则固定追踪该文件。" />
               </div>
@@ -563,7 +563,7 @@ export const ProjectFormDrawer: React.FC<ProjectFormDrawerProps> = ({ open, proj
               key: "simple",
               label: (
                 <Space size={6}>
-                  <CheckCircleFilled style={{ color: activeTab === "simple" ? "#0071e3" : undefined }} />
+                  <CheckCircleFilled style={{ color: activeTab === "simple" ? "var(--apple-blue)" : undefined }} />
                   <span>模板参数配置</span>
                 </Space>
               ),

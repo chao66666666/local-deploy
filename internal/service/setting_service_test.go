@@ -7,8 +7,76 @@ import (
 	"path/filepath"
 	"testing"
 
+	"local-deploy/internal/model"
 	"local-deploy/internal/store"
 )
+
+func TestThemeModePersistence(t *testing.T) {
+	t.Setenv("AppData", t.TempDir())
+	dir := t.TempDir()
+	db, err := store.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+
+	svc := NewSettingService(db, dir, store.NewServerRepo(db), store.NewProjectRepo(db), store.NewSettingRepo(db))
+
+	// 1. 首次安装/旧数据没有 themeMode 字段时默认深色
+	cfg, err := svc.GetSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.ThemeMode != "dark" {
+		t.Fatalf("expected default themeMode dark, got %q", cfg.ThemeMode)
+	}
+
+	// 2. 单独保存主题到数据库，不影响其它参数
+	if err := svc.SetThemeMode("dark"); err != nil {
+		t.Fatalf("SetThemeMode dark failed: %v", err)
+	}
+	cfg, _ = svc.GetSettings()
+	if cfg.ThemeMode != "dark" || cfg.MvnArgs != "-DskipTests" || cfg.MaxLogLines != 10000 {
+		t.Fatalf("unexpected settings after SetThemeMode: %+v", cfg)
+	}
+
+	// 3. 非法主题被拒绝且不污染数据库
+	if err := svc.SetThemeMode("blue"); err == nil {
+		t.Fatalf("expected error for invalid theme mode")
+	}
+
+	svc.RememberLogPath("/app/logs/test.log")
+
+	// 4. 设置页「保存设置」不携带 ThemeMode 和 RecentLogPaths 时保留已有值
+	err = svc.SaveSettings(model.AppSettings{
+		MvnArgs:                "-DskipTests -Dmaven.test.skip=true",
+		DefaultTailDurationSec: 90,
+		MaxLogLines:            20000,
+		DefaultKeepBackups:     8,
+	})
+	if err != nil {
+		t.Fatalf("SaveSettings failed: %v", err)
+	}
+	cfg, _ = svc.GetSettings()
+	if cfg.ThemeMode != "dark" || cfg.MvnArgs != "-DskipTests -Dmaven.test.skip=true" || cfg.DefaultTailDurationSec != 90 {
+		t.Fatalf("SaveSettings should preserve themeMode, got: %+v", cfg)
+	}
+	if len(cfg.RecentLogPaths) != 1 || cfg.RecentLogPaths[0] != "/app/logs/test.log" {
+		t.Fatalf("SaveSettings should preserve recentLogPaths, got: %+v", cfg.RecentLogPaths)
+	}
+
+	// 5. 重新打开数据库验证 SQLite 真实落盘持久化
+	db2, err := store.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db2.Close()
+	svc2 := NewSettingService(db2, dir, store.NewServerRepo(db2), store.NewProjectRepo(db2), store.NewSettingRepo(db2))
+	cfg2, err := svc2.GetSettings()
+	if err != nil || cfg2.ThemeMode != "dark" {
+		t.Fatalf("expected persisted dark themeMode from db, got %+v (%v)", cfg2, err)
+	}
+}
 
 func TestChangeDataDirMigratesDatabase(t *testing.T) {
 	// 用临时目录隔离 AppData，避免影响真实用户配置

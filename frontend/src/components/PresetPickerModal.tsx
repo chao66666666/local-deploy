@@ -62,9 +62,9 @@ export const PresetPickerModal: React.FC<PresetPickerModalProps> = ({ open, onCa
                 <div className="icon-badge" style={{ background: meta.bg, color: meta.color, marginBottom: 12 }}>
                   {ICON_MAP[meta.iconKey]}
                 </div>
-                <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "-0.012em", color: "#1d1d1f", marginBottom: 6 }}>{meta.name}</div>
-                <div style={{ fontSize: 12.5, color: "#6e6e73", lineHeight: 1.5, flex: 1 }}>{meta.tagline}</div>
-                <div style={{ marginTop: 12, fontSize: 12.5, color: "#0071e3", fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "-0.012em", color: "var(--apple-text)", marginBottom: 6 }}>{meta.name}</div>
+                <div style={{ fontSize: 12.5, color: "var(--apple-text-secondary)", lineHeight: 1.5, flex: 1 }}>{meta.tagline}</div>
+                <div style={{ marginTop: 12, fontSize: 12.5, color: "var(--apple-blue)", fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                   <span>选择此模板</span>
                   <RightOutlined style={{ fontSize: 11 }} />
                 </div>

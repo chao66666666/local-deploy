@@ -291,11 +291,11 @@ export const DeployConsolePage: React.FC = () => {
   const stepIcon = (status: string) => {
     switch (status) {
       case "success": return <CheckCircleFilled style={{ color: "#34c759", fontSize: 16 }} />;
-      case "running": return <LoadingOutlined style={{ color: "#0071e3", fontSize: 16 }} />;
+      case "running": return <LoadingOutlined style={{ color: "var(--apple-blue)", fontSize: 16 }} />;
       case "failed":
       case "canceled": return <CloseCircleFilled style={{ color: "#ff3b30", fontSize: 16 }} />;
-      case "skipped": return <MinusCircleOutlined style={{ color: "#aeaeb2", fontSize: 16 }} />;
-      default: return <ClockCircleOutlined style={{ color: "#c7c7cc", fontSize: 16 }} />;
+      case "skipped": return <MinusCircleOutlined style={{ color: "var(--apple-text-muted)", fontSize: 16 }} />;
+      default: return <ClockCircleOutlined style={{ color: "var(--apple-icon-muted)", fontSize: 16 }} />;
     }
   };
 
@@ -329,7 +329,7 @@ export const DeployConsolePage: React.FC = () => {
                 )}
               </div>
               <Progress percent={batch.total > 0 ? Math.round((batch.completed / batch.total) * 100) : 0} size="small" status={batch.status === "running" ? "active" : "normal"} />
-              <div style={{ fontSize: 12, color: "#6e6e73", marginTop: 4 }}>
+              <div style={{ fontSize: 12, color: "var(--apple-text-secondary)", marginTop: 4 }}>
                 {batch.status === "running" ? `已完成 ${batch.completed}/${batch.total}：${batch.currentProjectName || "准备中"}` : batch.message}
               </div>
             </Card>
@@ -342,7 +342,7 @@ export const DeployConsolePage: React.FC = () => {
             styles={{ body: { padding: 8 } }}
           >
             {runningTasks.length === 0 ? (
-              <div style={{ padding: "10px 8px", fontSize: 12, color: "#86868b" }}>当前没有正在执行的任务</div>
+              <div style={{ padding: "10px 8px", fontSize: 12, color: "var(--apple-text-tertiary)" }}>当前没有正在执行的任务</div>
             ) : (
               runningTasks.map((t) => {
                 const elapsed = Math.max(0, nowTick - new Date(t.startTime).getTime());
@@ -353,16 +353,16 @@ export const DeployConsolePage: React.FC = () => {
                     onClick={() => selectTask(t.taskId)}
                     style={{
                       padding: "10px 12px", borderRadius: 10, cursor: "pointer", marginBottom: 4,
-                      background: active ? "rgba(0,113,227,0.12)" : "var(--lg-subcard-bg)",
-                      border: `1px solid ${active ? "rgba(0,113,227,0.3)" : "rgba(0,0,0,0.05)"}`,
+                      background: active ? "var(--apple-blue-soft)" : "var(--lg-subcard-bg)",
+                      border: `1px solid ${active ? "rgba(0,113,227,0.3)" : "var(--apple-hairline)"}`,
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                      <span style={{ fontWeight: 600, fontSize: 13, color: "#1d1d1f" }}>{t.projectName}</span>
-                      <span className="status-dot status-dot-pulse" style={{ background: "#0071e3" }} />
+                      <span style={{ fontWeight: 600, fontSize: 13, color: "var(--apple-text)" }}>{t.projectName}</span>
+                      <span className="status-dot status-dot-pulse" style={{ background: "var(--apple-blue)" }} />
                     </div>
-                    <div style={{ fontSize: 11.5, color: "#0071e3", marginTop: 4 }}>{t.currentStepName || "准备开始..."}</div>
-                    <div style={{ fontSize: 11, color: "#86868b", marginTop: 2 }}>{t.serverHost} · 已运行 {formatDurationMs(elapsed)}</div>
+                    <div style={{ fontSize: 11.5, color: "var(--apple-blue)", marginTop: 4 }}>{t.currentStepName || "准备开始..."}</div>
+                    <div style={{ fontSize: 11, color: "var(--apple-text-tertiary)", marginTop: 2 }}>{t.serverHost} · 已运行 {formatDurationMs(elapsed)}</div>
                   </div>
                 );
               })
@@ -377,7 +377,7 @@ export const DeployConsolePage: React.FC = () => {
             styles={{ body: { padding: 8 } }}
           >
             {recent.length === 0 ? (
-              <div style={{ padding: "10px 8px", fontSize: 12, color: "#86868b" }}>暂无历史记录</div>
+              <div style={{ padding: "10px 8px", fontSize: 12, color: "var(--apple-text-tertiary)" }}>暂无历史记录</div>
             ) : (
               recent.map((r) => {
                 const m = getStatusMeta(r.status);
@@ -388,7 +388,7 @@ export const DeployConsolePage: React.FC = () => {
                     onClick={() => selectTask(r.id)}
                     style={{
                       padding: "8px 12px", borderRadius: 10, cursor: "pointer", marginBottom: 2,
-                      background: active ? "rgba(0,113,227,0.09)" : "transparent",
+                      background: active ? "var(--apple-blue-soft)" : "transparent",
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -396,7 +396,7 @@ export const DeployConsolePage: React.FC = () => {
                       <span style={{ fontSize: 12.5, fontWeight: 500, flex: 1 }} className="ellipsis-block">{r.projectName}</span>
                       <span style={{ fontSize: 11, color: m.color }}>{m.label}</span>
                     </div>
-                    <div style={{ fontSize: 11, color: "#86868b", marginTop: 2, paddingLeft: 13 }}>
+                    <div style={{ fontSize: 11, color: "var(--apple-text-tertiary)", marginTop: 2, paddingLeft: 13 }}>
                       {formatTimeShort(r.startTime).slice(5, 16)} · {triggerTypeLabel(r.triggerType)}
                     </div>
                   </div>
@@ -430,7 +430,7 @@ export const DeployConsolePage: React.FC = () => {
                         </Tag>
                       )}
                     </Space>
-                    <div style={{ fontSize: 12, color: "#6e6e73", marginTop: 6 }}>
+                    <div style={{ fontSize: 12, color: "var(--apple-text-secondary)", marginTop: 6 }}>
                       服务器：{detail?.serverName || currentTaskRunningObj?.serverName} ({detail?.serverHost || currentTaskRunningObj?.serverHost})
                       {detail?.startTime && <span style={{ marginLeft: 12 }}>开始时间：{formatTimeShort(detail.startTime)}</span>}
                       {detail?.durationMs && !isRunning ? <span style={{ marginLeft: 12 }}>耗时：{formatDurationMs(detail.durationMs)}</span> : null}
@@ -468,18 +468,18 @@ export const DeployConsolePage: React.FC = () => {
                             onClick={() => setStepFilter(selected ? null : idx)}
                             style={{
                               display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", borderRadius: 12,
-                              background: selected ? "rgba(0,113,227,0.12)" : st === "skipped" ? "rgba(255,255,255,0.24)" : "rgba(255,255,255,0.42)",
-                              border: `1.5px solid ${selected ? "#0071e3" : "rgba(0,0,0,0.06)"}`,
+                              background: selected ? "var(--apple-blue-soft)" : st === "skipped" ? "var(--apple-step-cell-muted-bg)" : "var(--apple-step-cell-bg)",
+                              border: `1.5px solid ${selected ? "var(--apple-blue)" : "var(--apple-hairline)"}`,
                               cursor: "pointer", flexShrink: 0, minWidth: 130, maxWidth: 230,
                               transition: "all 0.2s ease",
                             }}
                           >
                             {stepIcon(st)}
                             <div style={{ minWidth: 0 }}>
-                              <div style={{ fontSize: 12.5, fontWeight: 600, color: st === "skipped" ? "#86868b" : "#1d1d1f" }} className="ellipsis-block" title={s.name}>
+                              <div style={{ fontSize: 12.5, fontWeight: 600, color: st === "skipped" ? "var(--apple-text-tertiary)" : "var(--apple-text)" }} className="ellipsis-block" title={s.name}>
                                 {s.name}
                               </div>
-                              <div style={{ fontSize: 11, color: "#86868b", marginTop: 2 }}>
+                              <div style={{ fontSize: 11, color: "var(--apple-text-tertiary)", marginTop: 2 }}>
                                 {st === "running" ? "执行中..." : st === "skipped" ? "已跳过" : se && se.durationMs > 0 ? formatDurationMs(se.durationMs) : st === "pending" ? "等待中" : st === "failed" ? "失败" : st === "canceled" ? "已取消" : "完成"}
                               </div>
                             </div>
@@ -488,7 +488,7 @@ export const DeployConsolePage: React.FC = () => {
                       })}
                     </div>
                     {stepFilter !== null && (
-                      <div style={{ marginTop: 6, fontSize: 12, color: "#0071e3" }}>
+                      <div style={{ marginTop: 6, fontSize: 12, color: "var(--apple-blue)" }}>
                         当前仅显示步骤「{detail.steps[stepFilter]?.name}」的日志 ·{" "}
                         <a onClick={() => setStepFilter(null)} style={{ cursor: "pointer" }}>清除过滤 <CloseOutlined style={{ fontSize: 10 }} /></a>
                       </div>
@@ -498,16 +498,16 @@ export const DeployConsolePage: React.FC = () => {
 
                 {showProgressBar && progress && (
                   <div style={{ marginTop: 12, background: "var(--lg-inset-bg)", borderRadius: 12, padding: "10px 14px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#1d1d1f", marginBottom: 4 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "var(--apple-text)", marginBottom: 4 }}>
                       <span>正在上传：{progress.fileName}</span>
                       <span>{formatBytes(progress.uploadedBytes)} / {formatBytes(progress.totalBytes)} · {formatSpeed(progress.speedBps)}</span>
                     </div>
-                    <Progress percent={Math.round(progress.percent * 10) / 10} size="small" strokeColor="#0071e3" />
+                    <Progress percent={Math.round(progress.percent * 10) / 10} size="small" strokeColor="var(--apple-blue)" />
                   </div>
                 )}
 
                 {taskError && !isRunning && taskStatus === "failed" && (
-                  <div style={{ marginTop: 10, padding: "8px 12px", background: "rgba(255,59,48,0.08)", borderRadius: 10, color: "#d70015", fontSize: 12.5, wordBreak: "break-word" }}>
+                  <div style={{ marginTop: 10, padding: "8px 12px", background: "var(--apple-red-soft-bg)", borderRadius: 10, color: "var(--apple-red-text)", fontSize: 12.5, wordBreak: "break-word" }}>
                     失败原因：{taskError}
                   </div>
                 )}

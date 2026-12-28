@@ -75,7 +75,7 @@ export const ServersPage: React.FC = () => {
 
       <Card className="apple-card" style={{ marginBottom: 18 }} styles={{ body: { padding: "14px 18px" } }}>
         <Space style={{ width: "100%", justifyContent: "space-between" }}>
-          <Input allowClear prefix={<SearchOutlined style={{ color: "#86868b" }} />} placeholder="搜索名称、IP、备注..." style={{ width: 280 }} value={keyword} onChange={(e) => setKeyword(e.target.value)} />
+          <Input allowClear prefix={<SearchOutlined style={{ color: "var(--apple-text-tertiary)" }} />} placeholder="搜索名称、IP、备注..." style={{ width: 280 }} value={keyword} onChange={(e) => setKeyword(e.target.value)} />
           <Button icon={<ReloadOutlined />} onClick={loadData}>刷新</Button>
         </Space>
       </Card>
@@ -83,9 +83,9 @@ export const ServersPage: React.FC = () => {
       {filtered.length === 0 && !loading ? (
         <Card className="apple-card">
           <div style={{ textAlign: "center", padding: "44px 16px" }}>
-            <CloudServerOutlined style={{ fontSize: 40, color: "#0071e3", marginBottom: 12 }} />
+            <CloudServerOutlined style={{ fontSize: 40, color: "var(--apple-blue)", marginBottom: 12 }} />
             <div style={{ fontSize: 17, fontWeight: 600, marginBottom: 8 }}>尚未添加服务器</div>
-            <div style={{ color: "#6e6e73", marginBottom: 20 }}>添加 Linux 服务器后，在项目中选择它即可把本地代码部署上去。支持密码和私钥两种登录方式。</div>
+            <div style={{ color: "var(--apple-text-secondary)", marginBottom: 20 }}>添加 Linux 服务器后，在项目中选择它即可把本地代码部署上去。支持密码和私钥两种登录方式。</div>
             <Button type="primary" icon={<PlusOutlined />} onClick={() => { setEditServer(null); setDrawerOpen(true); }}>立即添加第一台服务器</Button>
           </div>
         </Card>
@@ -95,22 +95,22 @@ export const ServersPage: React.FC = () => {
             <Col xs={24} md={12} xl={8} key={s.id} style={{ display: "flex" }}>
               <Card className="apple-card apple-card-hover" style={{ flex: 1, borderRadius: 18 }} styles={{ body: { padding: 20 } }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
-                  <div className="icon-badge" style={{ background: "rgba(0,113,227,0.1)", color: "#0071e3" }}>
+                  <div className="icon-badge" style={{ background: "rgba(0,113,227,0.1)", color: "var(--apple-blue)" }}>
                     <CloudServerOutlined />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.015em" }}>{s.name}</div>
-                    <div className="mono-text" style={{ color: "#6e6e73" }}>{s.username}@{s.host}:{s.port}</div>
+                    <div className="mono-text" style={{ color: "var(--apple-text-secondary)" }}>{s.username}@{s.host}:{s.port}</div>
                   </div>
                   <Tag style={{ borderRadius: 999, marginInlineEnd: 0 }}>{s.authType === "key" ? "私钥登录" : "密码登录"}</Tag>
                 </div>
 
-                <div style={{ fontSize: 12.5, color: "#6e6e73", display: "flex", flexDirection: "column", gap: 5, minHeight: 44 }}>
-                  <div>绑定项目：<strong style={{ color: "#1d1d1f" }}>{s.projectCount}</strong> 个</div>
+                <div style={{ fontSize: 12.5, color: "var(--apple-text-secondary)", display: "flex", flexDirection: "column", gap: 5, minHeight: 44 }}>
+                  <div>绑定项目：<strong style={{ color: "var(--apple-text)" }}>{s.projectCount}</strong> 个</div>
                   <div>{s.remark || "暂无备注"}</div>
                 </div>
 
-                <div style={{ display: "flex", gap: 8, marginTop: 16, paddingTop: 14, borderTop: "1px solid rgba(0,0,0,0.05)" }}>
+                <div style={{ display: "flex", gap: 8, marginTop: 16, paddingTop: 14, borderTop: "1px solid var(--apple-hairline)" }}>
                   <Button size="small" icon={<ThunderboltOutlined />} loading={testingMap[s.id]} onClick={() => void handleInlineTest(s)}>测试连接</Button>
                   <Button size="small" onClick={() => { setEditServer(s); setDrawerOpen(true); }}>编辑</Button>
                   <Popconfirm

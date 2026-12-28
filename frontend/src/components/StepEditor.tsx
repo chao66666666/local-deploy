@@ -105,7 +105,7 @@ export const StepEditor: React.FC<StepEditorProps> = ({ steps, onChange, package
           gap: 10,
           padding: "12px 14px",
           background: "var(--lg-inset-bg)",
-          border: "1px solid rgba(255,255,255,0.5)",
+          border: "1px solid var(--apple-inset-border)",
           borderRadius: 14,
           marginBottom: 14,
         }}
@@ -128,7 +128,7 @@ export const StepEditor: React.FC<StepEditorProps> = ({ steps, onChange, package
         )}
       </div>
 
-      <div style={{ fontSize: 12.5, color: "#6e6e73", marginBottom: 12, lineHeight: 1.6, padding: "0 2px" }}>
+      <div style={{ fontSize: 12.5, color: "var(--apple-text-secondary)", marginBottom: 12, lineHeight: 1.6, padding: "0 2px" }}>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6, marginRight: 8 }}>
           <strong>执行顺序预览</strong>
           <HelpTip title="「跳过构建快速发布」只会跳过「本地构建」分组的步骤；打包收集（upload 分组）与上传照常执行。" />
@@ -137,8 +137,8 @@ export const StepEditor: React.FC<StepEditorProps> = ({ steps, onChange, package
       </div>
 
       {steps.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "36px 16px", border: "1.5px dashed #d2d2d7", borderRadius: 14, color: "#86868b" }}>
-          <RobotOutlined style={{ fontSize: 28, marginBottom: 8, color: "#aeaeb2" }} />
+        <div style={{ textAlign: "center", padding: "36px 16px", border: "1.5px dashed var(--apple-divider)", borderRadius: 14, color: "var(--apple-text-tertiary)" }}>
+          <RobotOutlined style={{ fontSize: 28, marginBottom: 8, color: "var(--apple-text-muted)" }} />
           <div>流水线为空，点击上方「添加步骤」自由组合本地构建、打包、上传、远程脚本和日志观察</div>
         </div>
       ) : (
@@ -151,7 +151,7 @@ export const StepEditor: React.FC<StepEditorProps> = ({ steps, onChange, package
                 <button
                   type="button"
                   onClick={() => toggleExpand(step.id)}
-                  style={{ background: "none", border: "none", cursor: "pointer", color: "#6e6e73", padding: 4, width: 22 }}
+                  style={{ background: "none", border: "none", cursor: "pointer", color: "var(--apple-text-secondary)", padding: 4, width: 22 }}
                 >
                   {expanded ? <DownOutlined style={{ fontSize: 11 }} /> : <RightOutlined style={{ fontSize: 11 }} />}
                 </button>
@@ -172,7 +172,7 @@ export const StepEditor: React.FC<StepEditorProps> = ({ steps, onChange, package
                   placeholder="步骤名称"
                 />
                 <span className="soft-tag" style={{ color: meta.color, background: meta.bg }}>{meta.label}</span>
-                <span className="soft-tag" style={{ color: "#6e6e73", background: "rgba(0,0,0,0.05)" }}>
+                <span className="soft-tag" style={{ color: "var(--apple-text-secondary)", background: "var(--apple-neutral-soft)" }}>
                   {GROUP_LABELS[step.group] || step.group}
                 </span>
 
@@ -194,7 +194,7 @@ export const StepEditor: React.FC<StepEditorProps> = ({ steps, onChange, package
                 </div>
               </div>
               {expanded && (
-                <div style={{ padding: "4px 18px 16px 52px", borderTop: "1px solid rgba(0,0,0,0.05)" }}>
+                <div style={{ padding: "4px 18px 16px 52px", borderTop: "1px solid var(--apple-hairline)" }}>
                   <div style={{ margin: "10px 0 12px 0" }}>
                     <Space wrap size={8}>
                       <Tag color={meta.color} style={{ borderRadius: 6 }}>{meta.label}</Tag>

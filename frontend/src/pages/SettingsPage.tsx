@@ -10,25 +10,31 @@ import {
   Form,
   Input,
   InputNumber,
-  Modal,
   Radio,
   Row,
   Space,
   Typography,
 } from "antd";
 import {
+  BgColorsOutlined,
   CloudDownloadOutlined,
   CloudUploadOutlined,
+  DesktopOutlined,
   FolderOpenOutlined,
+  MoonOutlined,
   SettingOutlined,
+  SunOutlined,
   SwapOutlined,
 } from "@ant-design/icons";
 import type { AppSettings, DataInfo } from "../../bindings/local-deploy/internal/model";
 import { api } from "../api";
 import { HelpTip } from "../components/HelpTip";
+import { useTheme } from "../contexts/ThemeContext";
+import type { ThemeMode } from "../contexts/ThemeContext";
 
 export const SettingsPage: React.FC = () => {
   const { message, modal } = App.useApp();
+  const { mode, resolvedTheme, setMode } = useTheme();
   const [form] = Form.useForm<AppSettings>();
   const [dataInfo, setDataInfo] = useState<DataInfo | null>(null);
   const [includePasswords, setIncludePasswords] = useState(false);
@@ -96,7 +102,7 @@ export const SettingsPage: React.FC = () => {
     try {
       const res = await api.importConfig();
       if (res) {
-        Modal.info({
+        modal.info({
           title: "配置导入完成",
           content: <div style={{ whiteSpace: "pre-line", lineHeight: 1.7 }}>{res.message}</div>,
           okText: "知道了",
@@ -148,7 +154,36 @@ export const SettingsPage: React.FC = () => {
         </div>
       </div>
 
-      <Card className="apple-card" style={{ marginBottom: 18 }} title={<Space><SettingOutlined style={{ color: "#0071e3" }} /><span>全局默认参数</span></Space>}>
+      <Card
+        className="apple-card"
+        style={{ marginBottom: 18 }}
+        title={
+          <Space size={8}>
+            <BgColorsOutlined style={{ color: "var(--apple-blue)" }} />
+            <span>外观主题</span>
+            <HelpTip title="浅色 / 深色为固定模式；跟随系统会随 Windows 外观自动切换。设置保存在本地数据库中，随数据目录一起迁移；顶栏右侧的圆形图标按钮也可快速循环切换三种模式。" />
+          </Space>
+        }
+      >
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
+          <Radio.Group
+            value={mode}
+            onChange={(e) => setMode(e.target.value as ThemeMode)}
+            style={{ flexShrink: 0 }}
+          >
+            <Radio.Button value="light"><SunOutlined /> 浅色</Radio.Button>
+            <Radio.Button value="dark"><MoonOutlined /> 深色</Radio.Button>
+            <Radio.Button value="system"><DesktopOutlined /> 跟随系统</Radio.Button>
+          </Radio.Group>
+          {mode === "system" && (
+            <span style={{ fontSize: 12.5, color: "var(--apple-text-secondary)" }}>
+              当前系统为{resolvedTheme === "dark" ? "深色" : "浅色"}模式
+            </span>
+          )}
+        </div>
+      </Card>
+
+      <Card className="apple-card" style={{ marginBottom: 18 }} title={<Space><SettingOutlined style={{ color: "var(--apple-blue)" }} /><span>全局默认参数</span></Space>}>
         <Form form={form} layout="vertical" style={{ maxWidth: 640 }}>
           <Form.Item name="mvnArgs" label="默认 Maven 打包参数" tooltip="新建 SpringBoot 项目时使用">
             <Input placeholder="-DskipTests" />
@@ -185,9 +220,9 @@ export const SettingsPage: React.FC = () => {
         }
       >
         {dataInfo && (
-          <div style={{ background: "var(--lg-inset-bg)", border: "1px solid rgba(255,255,255,0.5)", borderRadius: 12, padding: "12px 16px", marginBottom: 14, fontFamily: "var(--mono-font)", fontSize: 12.5 }}>
+          <div style={{ background: "var(--lg-inset-bg)", border: "1px solid var(--apple-inset-border)", borderRadius: 12, padding: "12px 16px", marginBottom: 14, fontFamily: "var(--mono-font)", fontSize: 12.5 }}>
             <div>数据库文件：{dataInfo.dbPath}</div>
-            <div style={{ color: "#6e6e73", marginTop: 4 }}>版本号：v{dataInfo.version}</div>
+            <div style={{ color: "var(--apple-text-secondary)", marginTop: 4 }}>版本号：v{dataInfo.version}</div>
           </div>
         )}
         <Space>

@@ -126,7 +126,7 @@ const TailSessionPanel: React.FC<{ session: TailSessionItem; servers: ServerDTO[
                 </Space.Compact>
                 {recentLogPaths.length > 0 && (
                   <div style={{ marginTop: 8 }}>
-                    <span style={{ fontSize: 12, color: "#86868b", marginRight: 6 }}>最近使用：</span>
+                    <span style={{ fontSize: 12, color: "var(--apple-text-tertiary)", marginRight: 6 }}>最近使用：</span>
                     {recentLogPaths.slice(0, 5).map((p) => (
                       <Tag key={p} style={{ cursor: "pointer", borderRadius: 6, marginBottom: 4 }} onClick={() => setFilePath(p)}>{p}</Tag>
                     ))}
@@ -154,7 +154,7 @@ const TailSessionPanel: React.FC<{ session: TailSessionItem; servers: ServerDTO[
             </Form.Item>
           )}
 
-          <div style={{ background: "var(--lg-inset-bg)", border: "1px solid rgba(255,255,255,0.5)", borderRadius: 12, padding: "10px 14px", marginBottom: 18, fontFamily: "var(--mono-font)", fontSize: 12.5, color: builtCommand ? "#1d1d1f" : "#8e8e96" }}>
+          <div style={{ background: "var(--lg-inset-bg)", border: "1px solid var(--apple-inset-border)", borderRadius: 12, padding: "10px 14px", marginBottom: 18, fontFamily: "var(--mono-font)", fontSize: 12.5, color: builtCommand ? "var(--apple-text)" : "var(--apple-text-tertiary)" }}>
             将执行：{builtCommand || "（请填写完整路径/服务名）"}
           </div>
 
@@ -182,18 +182,18 @@ const TailSessionPanel: React.FC<{ session: TailSessionItem; servers: ServerDTO[
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12, height: "calc(100vh - 200px)", minHeight: 420 }}>
-      <div style={{ background: "rgba(255,255,255,0.5)", backdropFilter: "blur(20px) saturate(180%)", borderRadius: 20, border: "1px solid rgba(255,255,255,0.65)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.85), 0 8px 24px rgba(51,65,120,0.06)", padding: "10px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+      <div style={{ background: "var(--apple-glass-strip-bg)", backdropFilter: "blur(20px) saturate(180%)", borderRadius: 20, border: "1px solid var(--apple-glass-strip-border)", boxShadow: "var(--apple-glass-strip-shadow)", padding: "10px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
         <Space size={12} wrap>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 600 }}>
             <span
               className={`status-dot ${session.running ? "status-dot-pulse" : ""}`}
-              style={{ background: session.running ? "#34c759" : session.statusMsg.includes("断开") || session.statusMsg.includes("失败") ? "#ff9500" : "#86868b" }}
+              style={{ background: session.running ? "#34c759" : session.statusMsg.includes("断开") || session.statusMsg.includes("失败") ? "#ff9500" : "var(--apple-text-tertiary)" }}
             />
             {session.statusMsg || (session.running ? "实时追踪中" : "已停止")}
           </span>
           {session.serverName && <Tag style={{ borderRadius: 6 }}>{session.serverName}</Tag>}
           <Tooltip title={session.command}>
-            <span className="mono-text" style={{ color: "#6e6e73", maxWidth: 360 }}>{session.command}</span>
+            <span className="mono-text" style={{ color: "var(--apple-text-secondary)", maxWidth: 360 }}>{session.command}</span>
           </Tooltip>
           {isJournalOrSudo && (
             <Tooltip title="sudo 交互密码可能需先配置免密">
@@ -265,7 +265,7 @@ export const RemoteLogsPage: React.FC = () => {
     key: s.sessionId,
     label: (
       <span style={{ display: "inline-flex", alignItems: "center", gap: 6, maxWidth: 220 }}>
-        <SignalFilled style={{ fontSize: 12, color: s.running ? "#34c759" : "#aeaeb2" }} />
+        <SignalFilled style={{ fontSize: 12, color: s.running ? "#34c759" : "var(--apple-text-muted)" }} />
         <span className="ellipsis-block">{s.title}</span>
       </span>
     ),

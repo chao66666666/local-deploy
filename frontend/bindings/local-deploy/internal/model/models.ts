@@ -29,6 +29,7 @@ export interface AppSettings {
     "maxLogLines": number;
     "defaultKeepBackups": number;
     "recentLogPaths": string[] | null;
+    "themeMode": string;
 }
 
 /**

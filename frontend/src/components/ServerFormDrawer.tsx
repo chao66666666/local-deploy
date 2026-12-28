@@ -218,7 +218,7 @@ export const ServerFormDrawer: React.FC<ServerFormDrawerProps> = ({ open, server
             {
               key: "advanced",
               label: (
-                <Space size={6} style={{ color: "#6e6e73", fontSize: 13 }}>
+                <Space size={6} style={{ color: "var(--apple-text-secondary)", fontSize: 13 }}>
                   <span>高级：sudo 提权密码</span>
                   <HelpTip title="目标目录需要 root 权限时使用；留空则默认使用登录密码进行 sudo。" />
                 </Space>

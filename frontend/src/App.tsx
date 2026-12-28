@@ -5,17 +5,21 @@ import { Badge, Layout, Menu, Tooltip } from "antd";
 import {
   AppstoreOutlined,
   CloudServerOutlined,
+  DesktopOutlined,
   FolderOpenOutlined,
   FolderOutlined,
   HistoryOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
+  MoonOutlined,
   ProfileOutlined,
   RocketOutlined,
   SettingOutlined,
+  SunOutlined,
 } from "@ant-design/icons";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useDeployContext } from "./contexts/DeployContext";
+import { useTheme } from "./contexts/ThemeContext";
 import { DashboardPage } from "./pages/DashboardPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
 import { ServersPage } from "./pages/ServersPage";
@@ -41,7 +45,15 @@ export const App: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { runningCount } = useDeployContext();
+  const { mode, resolvedTheme, cycleMode } = useTheme();
   const [collapsed, setCollapsed] = useState(false);
+
+  const themeMeta =
+    mode === "light"
+      ? { icon: <SunOutlined />, tip: "主题：浅色（点击切换深色）" }
+      : mode === "dark"
+        ? { icon: <MoonOutlined />, tip: "主题：深色（点击切换跟随系统）" }
+        : { icon: <DesktopOutlined />, tip: `主题：跟随系统（当前${resolvedTheme === "dark" ? "深色" : "浅色"}，点击切换浅色）` };
 
   const selectedKey = "/" + (location.pathname.split("/")[1] || "dashboard");
   const currentNav = NAV_ITEMS.find((n) => n.key === selectedKey) || NAV_ITEMS[0];
@@ -105,7 +117,7 @@ export const App: React.FC = () => {
             <div>数据持久化：本地 SQLite</div>
             <div>密码加密：Windows DPAPI</div>
             {runningCount > 0 && (
-              <div style={{ marginTop: 6, color: "#0071e3", cursor: "pointer" }} onClick={() => navigate("/console")}>
+              <div style={{ marginTop: 6, color: "var(--apple-blue)", cursor: "pointer" }} onClick={() => navigate("/console")}>
                 <Badge status="processing" /> {runningCount} 个任务运行中 →
               </div>
             )}
@@ -125,10 +137,10 @@ export const App: React.FC = () => {
                 {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
               </button>
             </Tooltip>
-            <div style={{ fontSize: 13, color: "#6e6e73" }}>
-              <span style={{ color: "#86868b" }}>LocalDeploy</span>
-              <span style={{ margin: "0 8px", color: "#d2d2d7" }}>/</span>
-              <strong style={{ color: "#1d1d1f", fontWeight: 600 }}>{currentNav.label}</strong>
+            <div style={{ fontSize: 13, color: "var(--apple-text-secondary)" }}>
+              <span style={{ color: "var(--apple-text-tertiary)" }}>LocalDeploy</span>
+              <span style={{ margin: "0 8px", color: "var(--apple-divider)" }}>/</span>
+              <strong style={{ color: "var(--apple-text)", fontWeight: 600 }}>{currentNav.label}</strong>
             </div>
           </div>
 
@@ -137,14 +149,24 @@ export const App: React.FC = () => {
               <span
                 onClick={() => navigate("/console")}
                 style={{
-                  cursor: "pointer", fontSize: 12.5, color: "#0071e3", background: "rgba(0,113,227,0.1)",
+                  cursor: "pointer", fontSize: 12.5, color: "var(--apple-blue)", background: "var(--apple-blue-soft)",
                   padding: "4px 12px", borderRadius: 999, fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 6,
                 }}
               >
-                <span className="status-dot status-dot-pulse" style={{ background: "#0071e3" }} />
+                <span className="status-dot status-dot-pulse" style={{ background: "var(--apple-blue)" }} />
                 {runningCount} 个任务正在部署
               </span>
             )}
+            <Tooltip title={themeMeta.tip}>
+              <button
+                type="button"
+                className="glass-icon-btn"
+                aria-label="切换明暗主题"
+                onClick={cycleMode}
+              >
+                {themeMeta.icon}
+              </button>
+            </Tooltip>
             <Tooltip title="打开本地 SQLite 数据目录">
               <button
                 type="button"

@@ -6,6 +6,21 @@
     <link rel="icon" type="image/png" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>LocalDeploy 本地一键部署工具</title>
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem("localdeploy-theme-mode");
+          var isDark = true;
+          if (mode === "light") {
+            isDark = false;
+          } else if (mode === "system") {
+            isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          }
+          document.documentElement.dataset.theme = isDark ? "dark" : "light";
+          document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
