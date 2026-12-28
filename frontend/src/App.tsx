@@ -82,7 +82,7 @@ export const App: React.FC = () => {
       >
         <div className="brand-box" style={{ padding: collapsed ? "22px 0 16px 0" : "22px 18px 16px 18px", justifyContent: collapsed ? "center" : "flex-start" }}>
           <div className="brand-logo">
-            <RocketOutlined />
+            <img src="/logo.png" alt="LocalDeploy" />
           </div>
           {!collapsed && (
             <div>

@@ -126,7 +126,7 @@ export const LogConsole: React.FC<LogConsoleProps> = ({
             placeholder="过滤日志关键字..."
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
-            style={{ width: 200, background: "#0d1117", borderColor: "#30363d", color: "#e6edf3" }}
+            style={{ width: 200 }}
           />
           <Checkbox
             checked={onlyError}
