@@ -150,10 +150,6 @@ export const App: React.FC = () => {
                 type="button"
                 className="glass-chip-btn"
                 onClick={() => void api.openDataDir()}
-                style={{
-                  cursor: "pointer",
-                  padding: "5px 12px", fontSize: 12, color: "#424245", display: "inline-flex", alignItems: "center", gap: 6,
-                }}
               >
                 <FolderOpenOutlined /> 数据目录
               </button>

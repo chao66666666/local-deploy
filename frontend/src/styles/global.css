@@ -219,7 +219,7 @@ body::after {
   z-index: 20;
   height: 56px;
   padding: 0 28px !important;
-  line-height: 56px;
+  line-height: normal;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.3) 100%) !important;
   backdrop-filter: blur(30px) saturate(200%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.48) !important;
@@ -255,17 +255,38 @@ body::after {
 }
 
 .glass-chip-btn {
-  border: 1px solid rgba(255, 255, 255, 0.88) !important;
-  background: rgba(255, 255, 255, 0.62) !important;
-  backdrop-filter: blur(18px) saturate(180%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 1px rgba(90, 100, 140, 0.08), 0 3px 10px rgba(51, 65, 120, 0.08);
+  height: 30px;
+  padding: 0 12px !important;
+  font-size: 12px;
+  line-height: 1 !important;
+  color: #5f5f66 !important;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  background: rgba(255, 255, 255, 0.42) !important;
+  backdrop-filter: blur(12px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 4px rgba(51, 65, 120, 0.05);
   border-radius: 999px !important;
-  transition: background-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+}
+
+.glass-chip-btn .anticon {
+  font-size: 13px;
+  color: #7d7d86;
+  transition: color 0.18s ease;
 }
 
 .glass-chip-btn:hover {
-  background: rgba(255, 255, 255, 0.78) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 4px 14px rgba(51, 65, 120, 0.1);
+  background: rgba(255, 255, 255, 0.74) !important;
+  border-color: rgba(255, 255, 255, 0.92) !important;
+  color: var(--apple-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 3px 10px rgba(51, 65, 120, 0.08);
+}
+
+.glass-chip-btn:hover .anticon {
+  color: var(--apple-blue);
 }
 
 .glass-chip-btn:active {
@@ -419,7 +440,7 @@ body::after {
   transform: scale(0.96);
 }
 
-.ant-btn-primary {
+.ant-btn-primary:not(.ant-btn-background-ghost) {
   background: linear-gradient(180deg, #2b9aff 0%, #0071e3 100%) !important;
   border-color: rgba(255, 255, 255, 0.25) !important;
   box-shadow:
@@ -428,16 +449,39 @@ body::after {
     0 6px 18px rgba(0, 113, 227, 0.24) !important;
 }
 
-.ant-btn-primary:hover:not(:disabled) {
+.ant-btn-primary:not(.ant-btn-background-ghost):hover:not(:disabled) {
   background: linear-gradient(180deg, #4babff 0%, #0077ed 100%) !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.5),
     0 8px 22px rgba(0, 113, 227, 0.3) !important;
 }
 
-.ant-btn-primary:disabled {
+.ant-btn-primary:not(.ant-btn-background-ghost):disabled {
   background: rgba(150, 170, 205, 0.35) !important;
   color: rgba(255, 255, 255, 0.85) !important;
+  box-shadow: none !important;
+}
+
+/* 幽灵主按钮：浅蓝玻璃底 + 蓝字蓝边，避免实心蓝底盖住 ghost 文字色 */
+.ant-btn-primary.ant-btn-background-ghost {
+  background: rgba(0, 113, 227, 0.07) !important;
+  border-color: rgba(0, 113, 227, 0.32) !important;
+  color: var(--apple-blue) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 2px 8px rgba(0, 113, 227, 0.06) !important;
+}
+
+.ant-btn-primary.ant-btn-background-ghost:hover:not(:disabled) {
+  background: rgba(0, 113, 227, 0.13) !important;
+  border-color: rgba(0, 113, 227, 0.5) !important;
+  color: var(--apple-blue-hover) !important;
+}
+
+.ant-btn-primary.ant-btn-background-ghost:disabled {
+  background: rgba(150, 170, 205, 0.14) !important;
+  border-color: rgba(150, 170, 205, 0.3) !important;
+  color: rgba(110, 120, 150, 0.55) !important;
   box-shadow: none !important;
 }
 
@@ -1227,15 +1271,28 @@ body::after {
   box-shadow: 0 2px 8px rgba(51, 65, 120, 0.13), inset 0 1px 0 #fff !important;
 }
 
-/* 普通圆点 Radio：玻璃质感描边 */
+/* 普通圆点 Radio：玻璃质感描边（antd 默认 wireframe:false 圆点色为白，需显式改蓝避免白底白点） */
 .ant-radio .ant-radio-inner {
-  background: rgba(255, 255, 255, 0.65) !important;
-  border-color: rgba(110, 120, 150, 0.38) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(110, 120, 150, 0.45) !important;
+}
+
+.ant-radio-wrapper:hover .ant-radio-inner {
+  border-color: var(--apple-blue) !important;
 }
 
 .ant-radio-checked .ant-radio-inner {
   border-color: var(--apple-blue) !important;
   background: #ffffff !important;
+}
+
+.ant-radio-checked .ant-radio-inner::after {
+  background-color: var(--apple-blue) !important;
+}
+
+.ant-radio-wrapper {
+  font-size: 13.5px;
+  color: var(--apple-text);
 }
 
 /* Collapse：抽屉内折叠玻璃面板 */
