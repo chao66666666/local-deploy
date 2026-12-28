@@ -187,7 +187,7 @@ func appendPruneBackups(sb *strings.Builder, keepBackups int) {
 		return
 	}
 	sb.WriteString("case \"$BACKUP_ROOT\" in\n")
-	sb.WriteString("  *\".local-deploy-backups/\"*)\n")
+	sb.WriteString("  *\"local-deploy-backups/\"*)\n")
 	sb.WriteString("    ls -1dt \"$BACKUP_ROOT\"/* 2>/dev/null | tail -n +")
 	sb.WriteString(strconv.Itoa(keepBackups + 1))
 	sb.WriteString(" | while IFS= read -r d; do\n")
@@ -197,9 +197,9 @@ func appendPruneBackups(sb *strings.Builder, keepBackups int) {
 	sb.WriteString("esac\n")
 }
 
-// buildDeployScript 生成远端安全落位脚本（备份在站点目录外的 .local-deploy-backups 下）
+// buildDeployScript 生成远端安全落位脚本（备份在站点目录外的 local-deploy-backups 下）
 func buildDeployScript(remoteDir string, remoteName string, stagedFile string, tmpDir string, projectID string, stepSuffix string, step model.Step, p *model.UploadParams) string {
-	backupRoot := path.Join(PosixParent(remoteDir), ".local-deploy-backups", projectID)
+	backupRoot := path.Join(PosixParent(remoteDir), "local-deploy-backups", projectID)
 	backupDirExpr := fmt.Sprintf("\"$BACKUP_ROOT/$(date +%%Y%%m%%d-%%H%%M%%S)-%s-$$\"", stepSuffix)
 
 	var sb strings.Builder

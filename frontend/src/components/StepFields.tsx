@@ -270,7 +270,7 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
             <Col span={14}>
               <Form.Item
                 label="服务器目标目录 remoteDir"
-                tooltip="安全落位机制：文件先上传到服务器 /tmp 暂存目录，落位时才原子替换或解压，不会在传输中途损坏线上程序。备份存放在站点目录外的 .local-deploy-backups 目录，可在部署历史中一键回滚。"
+                tooltip="安全落位机制：文件先上传到服务器 /tmp 暂存目录，落位时才原子替换或解压，不会在传输中途损坏线上程序。备份存放在站点目录外的 local-deploy-backups 目录，可在部署历史中一键回滚。"
               >
                 <Space.Compact style={{ width: "100%" }}>
                   <Input value={step.upload.remoteDir} onChange={(e) => updateStep({ upload: { ...step.upload!, remoteDir: e.target.value } })} placeholder="${targetDir}" />

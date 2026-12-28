@@ -144,7 +144,7 @@ func TestStoreCRUDAndMigration(t *testing.T) {
 		t.Fatalf("log text not updated: %v", err)
 	}
 	end := time.Now().Format(time.RFC3339Nano)
-	_ = histRepo.Finish("rec-b", "success", "", end, 1234, "/opt/.local-deploy-backups/p-1/bk1")
+	_ = histRepo.Finish("rec-b", "success", "", end, 1234, "/opt/local-deploy-backups/p-1/bk1")
 	_ = histRepo.MarkRolledBack("rec-b")
 	recB, _ := histRepo.GetByID("rec-b")
 	if recB.Status != "rolled_back" || recB.BackupPath == "" || recB.DurationMs != 1234 {
