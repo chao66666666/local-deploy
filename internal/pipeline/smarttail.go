@@ -105,7 +105,7 @@ while true; do
   fi
 
   echo "%s"
-  sleep 2
+  sleep 1
 done
 `, ShellQuote(target), nLines, TailHeartbeatToken)
 }

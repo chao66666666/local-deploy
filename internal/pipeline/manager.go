@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -544,8 +545,15 @@ func (m *Manager) GetTaskLogs(taskID string) (*model.TaskLogsSnapshot, error) {
 	if rec == nil {
 		return nil, fmt.Errorf("任务记录不存在: %s", taskID)
 	}
+	snapshot := make([]model.Step, 0)
+	if rec.StepsSnapshotJSON != "" {
+		_ = json.Unmarshal([]byte(rec.StepsSnapshotJSON), &snapshot)
+	}
+
 	logs := make([]model.LogEvent, 0)
 	var seq int64
+	currentStepIdx := -1
+	currentStepID := ""
 	lines := strings.Split(strings.TrimRight(rec.LogText, "\n"), "\n")
 	for _, line := range lines {
 		if line == "" {
@@ -559,12 +567,31 @@ func (m *Manager) GetTaskLogs(taskID string) (*model.TaskLogsSnapshot, error) {
 			displayTime = line[1:9]
 			text = line[11:]
 		}
+
+		// 落库文本未保存每行 stepIndex，按引擎输出的步骤分隔标记顺序还原步骤归属，保证按步骤过滤历史日志可用
+		if idx, ok := parseStepHeaderIndex(text, snapshot); ok {
+			currentStepIdx = idx
+			currentStepID = ""
+			if idx >= 0 && idx < len(snapshot) {
+				currentStepID = snapshot[idx].ID
+			}
+		} else if strings.HasPrefix(text, "════") {
+			currentStepIdx = -1
+			currentStepID = ""
+		}
+
+		stream := "stdout"
+		if strings.HasPrefix(text, "──") || strings.HasPrefix(text, "════") {
+			stream = "system"
+		}
 		logs = append(logs, model.LogEvent{
-			TaskID: taskID,
-			Seq:    seq,
-			Time:   displayTime,
-			Stream: "stdout",
-			Line:   text,
+			TaskID:    taskID,
+			Seq:       seq,
+			Time:      displayTime,
+			StepID:    currentStepID,
+			StepIndex: currentStepIdx,
+			Stream:    stream,
+			Line:      text,
 		})
 	}
 	return &model.TaskLogsSnapshot{
@@ -575,6 +602,32 @@ func (m *Manager) GetTaskLogs(taskID string) (*model.TaskLogsSnapshot, error) {
 		ErrorMessage: rec.ErrorMessage,
 		Steps:        buildHistoryStepEvents(rec, seq),
 	}, nil
+}
+
+// parseStepHeaderIndex 解析步骤开始/跳过标记行，返回对应的 0-based 步骤下标
+func parseStepHeaderIndex(text string, snapshot []model.Step) (int, bool) {
+	if strings.HasPrefix(text, "── 步骤 ") {
+		rest := text[len("── 步骤 "):]
+		slash := strings.IndexByte(rest, '/')
+		if slash > 0 {
+			if n, err := strconv.Atoi(rest[:slash]); err == nil && n >= 1 {
+				return n - 1, true
+			}
+		}
+		return 0, false
+	}
+	if strings.HasPrefix(text, "── 跳过步骤：") {
+		rest := text[len("── 跳过步骤："):]
+		if paren := strings.Index(rest, "（"); paren > 0 {
+			name := rest[:paren]
+			for i, s := range snapshot {
+				if s.Name == name {
+					return i, true
+				}
+			}
+		}
+	}
+	return 0, false
 }
 
 // buildHistoryStepEvents 对重启后或不在内存的历史记录，根据状态与快照还原步骤条状态

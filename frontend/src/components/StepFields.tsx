@@ -331,7 +331,7 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
         <Form layout="vertical" size="middle">
           <Form.Item
             label="Shell 脚本内容"
-            tooltip="支持多行 bash 命令，或一行 sh /path/to/xxx.sh 调用服务器已有脚本"
+            tooltip="支持多行 bash 命令，或一行 sh /path/to/xxx.sh 调用服务器已有脚本。若本步骤后紧跟已启用的「日志观察」步骤（如重启脚本场景），脚本下发后立即进入日志观察，不阻塞等待脚本结束；脚本输出仍实时归入本步骤，脚本失败会立即中止观察并判定失败。"
             extra={
               <Space style={{ marginTop: 4 }}>
                 <Button size="small" icon={<RocketOutlined />} onClick={() => setScriptGenOpen(true)}>SpringBoot 重启脚本生成器</Button>
@@ -460,7 +460,7 @@ export const StepFields: React.FC<StepFieldsProps> = ({ step, onChange, packageS
         title={
           <Space size={6}>
             <span>生成 SpringBoot 标准重启脚本</span>
-            <HelpTip title="生成脚本包含：读取 PID 文件/pgrep 查旧进程 → 优雅停止并兜底强杀 → nohup 后台启动 → 写入 PID → 等待 8 秒存活自检。引用 ${targetDir}、${artifactName}、${logFile} 自动适配项目配置。" />
+            <HelpTip title="生成脚本包含：读取 PID 文件/pgrep 查旧进程 → 优雅停止并兜底强杀 → nohup 后台启动（重定向全部句柄不占用会话管道） → 写入 PID → 短轮询存活自检后立即进入日志观察。引用 ${targetDir}、${artifactName}、${logFile} 自动适配项目配置。" />
           </Space>
         }
         open={scriptGenOpen}

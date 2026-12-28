@@ -247,7 +247,7 @@ func TestSpringBootSkipBuildAndAtomicReplace(t *testing.T) {
 	// 远程重启脚本改为快速验证脚本（写日志文件供 tail 观察）
 	steps[3].Remote.Script = "mkdir -p \"$(dirname \"" + logFileMSYS + "\")\"\n" +
 		"echo \"STARTED ${artifactName}\" >> \"" + logFileMSYS + "\"\n"
-	steps[4].Tail.DurationSec = 2
+	steps[4].Tail.DurationSec = 5
 	steps[4].Tail.FailOnPattern = ""
 
 	proj := &model.Project{
@@ -366,6 +366,127 @@ func TestPythonProtectVenvAndFailOnPattern(t *testing.T) {
 	}
 	if elapsed > 15*time.Second {
 		t.Fatalf("failOnPattern should abort tail early, but took %v", elapsed)
+	}
+}
+
+func TestRestartStepDoesNotBlockBeforeTail(t *testing.T) {
+	env, srv := setupTestEnv(t)
+
+	localDir := t.TempDir()
+	targetWin := t.TempDir()
+	remoteDir := env.srvSSH.ToMSYSPath(t, targetWin)
+	logFileWin := filepath.Join(targetWin, "app.log")
+	logFileMSYS := env.srvSSH.ToMSYSPath(t, logFileWin)
+
+	// 重启脚本内部 sleep 5（模拟 hubo-start.sh 内部等待 30s）并在结束时往 app.log 写标记，另有后台 sleep 20 占用管道句柄；
+	// tail 观察 8 秒：必须一启动就开始 tail（不等脚本 5s 跑完），并能抓到第 5 秒写入的 APP_STARTED。
+	steps := []model.Step{
+		{
+			ID: "s-restart", Name: "执行重启脚本", Type: "remote_cmd", Group: "deploy", Enabled: true,
+			Remote: &model.RemoteCmdParams{
+				Script:     "echo restarting\nsleep 20 &\nsleep 5\necho APP_STARTED >> \"" + logFileMSYS + "\"\necho restart-script-done",
+				TimeoutSec: 60,
+			},
+		},
+		{
+			ID: "s-tail", Name: "观察启动日志", Type: "tail_log", Group: "log", Enabled: true,
+			Tail: &model.TailParams{Command: `tail -F -n 50 "${logFile}"`, DurationSec: 8, FailOnPattern: ""},
+		},
+	}
+	proj := &model.Project{
+		ID: "proj-fast-restart", Name: "快速重启观察测试", Type: "custom",
+		LocalPath: localDir, TargetDir: remoteDir, LogFile: logFileMSYS, Steps: steps,
+	}
+	env.saveProject(t, proj, srv)
+
+	start := time.Now()
+	taskID, err := env.manager.StartProject(proj.ID, false)
+	if err != nil {
+		t.Fatalf("StartProject failed: %v", err)
+	}
+
+	// 轮询验证：在重启脚本执行期间（前 4 秒内），tail 步骤已经开始运行并输出「开始观察远程日志」
+	tailStartedEarly := false
+	for time.Now().Sub(start) < 4*time.Second {
+		snap, snapErr := env.manager.GetTaskLogs(taskID)
+		if snapErr == nil {
+			for _, l := range snap.Logs {
+				if l.StepIndex == 1 && strings.Contains(l.Line, "开始观察远程日志") {
+					tailStartedEarly = true
+					break
+				}
+			}
+		}
+		if tailStartedEarly {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	if !tailStartedEarly {
+		t.Fatalf("tail step did NOT start immediately while restart script was still running (4s elapsed < 5s script sleep)")
+	}
+
+	ev := env.waitTaskEvent(t, taskID, 20*time.Second)
+	elapsed := time.Since(start)
+
+	if ev.Status != "success" {
+		rec, _ := env.history.GetByID(ev.TaskID)
+		logs := ""
+		if rec != nil {
+			logs = rec.LogText
+		}
+		t.Fatalf("expected success, got %s (%s)\n%s", ev.Status, ev.ErrorMessage, logs)
+	}
+	// 总耗时约等于 tail 时长 8s，而不是 脚本 5s + tail 8s = 13s，也不能被后台 sleep 20 拖到 20s
+	if elapsed > 12*time.Second {
+		t.Fatalf("pipeline took too long (%v), restart script blocked pipeline", elapsed)
+	}
+
+	rec, _ := env.history.GetByID(ev.TaskID)
+	if rec == nil || !strings.Contains(rec.LogText, "APP_STARTED") {
+		t.Fatalf("expected tail to observe APP_STARTED log written at 5s, logText:\n%s", rec.LogText)
+	}
+	if rec == nil || !strings.Contains(rec.LogText, "restart-script-done") {
+		t.Fatalf("expected restart script output to be collected under its own step, logText:\n%s", rec.LogText)
+	}
+}
+
+func TestParallelRestartScriptFailureFailsFast(t *testing.T) {
+	env, srv := setupTestEnv(t)
+
+	localDir := t.TempDir()
+	targetWin := t.TempDir()
+	remoteDir := env.srvSSH.ToMSYSPath(t, targetWin)
+	logFileMSYS := env.srvSSH.ToMSYSPath(t, filepath.Join(targetWin, "app.log"))
+
+	steps := []model.Step{
+		{
+			ID: "s-restart-bad", Name: "执行重启脚本", Type: "remote_cmd", Group: "deploy", Enabled: true,
+			Remote: &model.RemoteCmdParams{Script: "sleep 1\necho restart-broken >&2\nexit 3", TimeoutSec: 30},
+		},
+		{
+			ID: "s-tail-long", Name: "观察启动日志", Type: "tail_log", Group: "log", Enabled: true,
+			Tail: &model.TailParams{Command: `tail -F -n 50 "${logFile}"`, DurationSec: 60, FailOnPattern: ""},
+		},
+	}
+	proj := &model.Project{
+		ID: "proj-restart-fail", Name: "重启失败快速判定测试", Type: "custom",
+		LocalPath: localDir, TargetDir: remoteDir, LogFile: logFileMSYS, Steps: steps,
+	}
+	env.saveProject(t, proj, srv)
+
+	start := time.Now()
+	ev := env.startAndWait(t, proj.ID, false, 20*time.Second)
+	elapsed := time.Since(start)
+
+	if ev.Status != "failed" {
+		t.Fatalf("expected failed status when parallel restart script fails, got %s (%s)", ev.Status, ev.ErrorMessage)
+	}
+	if elapsed > 15*time.Second {
+		t.Fatalf("restart failure should abort 60s tail immediately, but took %v", elapsed)
+	}
+	if !strings.Contains(ev.ErrorMessage, "执行重启脚本") || !strings.Contains(ev.ErrorMessage, "退出码 3") {
+		t.Fatalf("expected error message to identify restart script exit code, got: %s", ev.ErrorMessage)
 	}
 }
 

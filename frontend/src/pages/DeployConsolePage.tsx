@@ -1,6 +1,6 @@
 // Author: zhangmengchao
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   App,
   Button,
@@ -9,6 +9,7 @@ import {
   Popconfirm,
   Progress,
   Space,
+  Switch,
   Tag,
 } from "antd";
 import {
@@ -55,6 +56,8 @@ export const DeployConsolePage: React.FC = () => {
   const [progress, setProgress] = useState<ProgressEvent | null>(null);
   const [progressStepId, setProgressStepId] = useState<string>("");
   const [stepFilter, setStepFilter] = useState<number | null>(null);
+  const [followRunningStep, setFollowRunningStep] = useState(true);
+  const lastRunningStepIdxRef = useRef<number | null>(null);
 
   // 每秒跳动更新运行时长显示
   const [nowTick, setNowTick] = useState(Date.now());
@@ -112,6 +115,8 @@ export const DeployConsolePage: React.FC = () => {
     setProgress(null);
     setProgressStepId("");
     setStepFilter(null);
+    setFollowRunningStep(true);
+    lastRunningStepIdxRef.current = null;
     setDetail(null);
     setTaskError("");
 
@@ -124,12 +129,12 @@ export const DeployConsolePage: React.FC = () => {
     const queue: LogEvent[] = [];
 
     const pushLogs = (list: LogEvent[]) => {
-      let changed = false;
+      const added: LogLineView[] = [];
       for (const ev of list) {
         if (!ev || ev.taskId !== selectedTaskId) continue;
         if (ev.seq <= localLastSeq) continue;
         localLastSeq = ev.seq;
-        localLogs.push({
+        added.push({
           seq: ev.seq,
           time: ev.time,
           stepId: ev.stepId,
@@ -137,10 +142,11 @@ export const DeployConsolePage: React.FC = () => {
           stream: ev.stream,
           line: ev.line,
         });
-        changed = true;
       }
-      if (changed) {
+      if (added.length > 0) {
+        localLogs = localLogs.concat(added);
         if (localLogs.length > 12000) localLogs = localLogs.slice(localLogs.length - 12000);
+        // 必须传入新数组引用，否则 React 与 LogConsole 的 useMemo 会命中旧引用缓存导致日志不刷新
         setLogs(localLogs);
       }
     };
@@ -205,6 +211,7 @@ export const DeployConsolePage: React.FC = () => {
         localLastSeq = snap.lastSeq || 0;
         ready = true;
         pushLogs(queue);
+        setLogs(localLogs);
         setTaskStatus((prev) => (snap.status && snap.status !== "" ? snap.status : prev));
         if (snap.errorMessage) setTaskError(snap.errorMessage);
 
@@ -234,9 +241,25 @@ export const DeployConsolePage: React.FC = () => {
   const currentRunningStep = useMemo(() => {
     if (!isRunning) return null;
     const running = Object.values(stepStates).filter((s) => s.status === "running");
-    if (running.length > 0) return running[running.length - 1];
-    return null;
+    if (running.length === 0) return null;
+    return running.reduce((max, s) => (s.stepIndex > max.stepIndex ? s : max), running[0]);
   }, [stepStates, isRunning]);
+
+  // 仅在流水线推进到新运行步骤时自动切换日志过滤目标；用户手动点击其他步骤查看时不打断，直到下一步启动
+  useEffect(() => {
+    if (!isRunning || !currentRunningStep) {
+      lastRunningStepIdxRef.current = null;
+      return;
+    }
+    const idx = currentRunningStep.stepIndex;
+    const prevIdx = lastRunningStepIdxRef.current;
+    if (prevIdx !== idx) {
+      lastRunningStepIdxRef.current = idx;
+      if (followRunningStep && prevIdx !== null && stepFilter !== null) {
+        setStepFilter(idx);
+      }
+    }
+  }, [isRunning, currentRunningStep, followRunningStep, stepFilter]);
 
   const isTailing = !!currentRunningStep && (detail?.steps?.find((s) => s.id === currentRunningStep.stepId)?.type === "tail_log" || currentRunningStep.stepName.includes("日志") || currentRunningStep.stepName.includes("观察"));
 
@@ -487,10 +510,25 @@ export const DeployConsolePage: React.FC = () => {
                         );
                       })}
                     </div>
-                    {stepFilter !== null && (
-                      <div style={{ marginTop: 6, fontSize: 12, color: "var(--apple-blue)" }}>
-                        当前仅显示步骤「{detail.steps[stepFilter]?.name}」的日志 ·{" "}
-                        <a onClick={() => setStepFilter(null)} style={{ cursor: "pointer" }}>清除过滤 <CloseOutlined style={{ fontSize: 10 }} /></a>
+                    {stepFilter !== null && detail.steps[stepFilter] && (
+                      <div style={{ marginTop: 6, fontSize: 12, color: "var(--apple-blue)", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                        <span>当前仅显示步骤「{detail.steps[stepFilter]?.name}」的日志</span>
+                        {isRunning && (
+                          <span style={{ color: "var(--apple-text-secondary)", display: "inline-flex", alignItems: "center", gap: 5 }}>
+                            新步骤自动跟随
+                            <Switch
+                              size="small"
+                              checked={followRunningStep}
+                              onChange={(checked) => {
+                                setFollowRunningStep(checked);
+                                if (checked && currentRunningStep) {
+                                  setStepFilter(currentRunningStep.stepIndex);
+                                }
+                              }}
+                            />
+                          </span>
+                        )}
+                        <a onClick={() => setStepFilter(null)} style={{ cursor: "pointer" }}>显示全部日志 <CloseOutlined style={{ fontSize: 10 }} /></a>
                       </div>
                     )}
                   </div>

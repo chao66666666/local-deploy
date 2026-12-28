@@ -360,10 +360,56 @@ func (e *Engine) Run(ctx context.Context, ex *Execution) (string, error) {
 	finalErrMsg := ""
 	var finalErr error
 
+	// 与下一步日志观察并行执行的重启脚本状态（脚本下发后立即进入 tail，不在重启步骤干等）
+	var asyncMu sync.Mutex
+	var asyncCancel context.CancelFunc
+	var asyncDone chan struct{}
+	var asyncErr error
+	setAsyncErr := func(err error) {
+		asyncMu.Lock()
+		if asyncErr == nil {
+			asyncErr = err
+		}
+		asyncMu.Unlock()
+	}
+	getAsyncErr := func() error {
+		asyncMu.Lock()
+		defer asyncMu.Unlock()
+		return asyncErr
+	}
+	stopAsyncLocalWait := func() {
+		asyncMu.Lock()
+		cancel := asyncCancel
+		done := asyncDone
+		asyncMu.Unlock()
+		if cancel == nil || done == nil {
+			return
+		}
+		select {
+		case <-done:
+			return
+		default:
+		}
+		if ctx.Err() == nil {
+			rt.systemLog("", -1, "日志观察已结束，重启脚本仍在服务器后台继续执行，结束本地脚本等待")
+		}
+		cancel()
+		select {
+		case <-done:
+		case <-time.After(3 * time.Second):
+		}
+	}
+
 	for i, step := range steps {
 		if ctx.Err() != nil {
 			finalStatus = "canceled"
 			finalErrMsg = "任务已手动取消"
+			break
+		}
+		if aErr := getAsyncErr(); aErr != nil {
+			finalStatus = "failed"
+			finalErr = aErr
+			finalErrMsg = aErr.Error()
 			break
 		}
 
@@ -394,6 +440,78 @@ func (e *Engine) Run(ctx context.Context, ex *Execution) (string, error) {
 			StepName: step.Name, Status: "running",
 		})
 		rt.systemLog(step.ID, stepIndex, "── 步骤 %d/%d：%s ──", stepIndex+1, len(steps), step.Name)
+
+		// 重启/远程脚本后紧跟已启用的「日志观察」步骤时：脚本一经下发立即并行进入日志观察，
+		// 不在本步骤阻塞等待脚本结束；脚本输出仍实时归集到本步骤（通过 stepIndex 区分）。
+		if step.Type == "remote_cmd" && i+1 < len(steps) && steps[i+1].Enabled && steps[i+1].Type == "tail_log" {
+			if _, ensureErr := rt.ensureRemote(ctx, ex.Server); ensureErr != nil {
+				recordStep(model.StepEvent{
+					TaskID: ex.TaskID, StepID: step.ID, StepIndex: stepIndex,
+					StepName: step.Name, Status: "failed", Message: ensureErr.Error(),
+				})
+				rt.log("stderr", step.ID, stepIndex, "步骤执行失败："+ensureErr.Error())
+				if !step.ContinueOnError {
+					finalStatus = "failed"
+					finalErr = ensureErr
+					finalErrMsg = fmt.Sprintf("步骤「%s」失败：%s", step.Name, ensureErr.Error())
+					break
+				}
+				continue
+			}
+
+			asyncStepCtx, asyncStepCancel := context.WithCancel(ctx)
+			asyncMu.Lock()
+			asyncCancel = asyncStepCancel
+			asyncDone = make(chan struct{})
+			doneCh := asyncDone
+			asyncMu.Unlock()
+
+			stepStart := time.Now()
+			go func(st model.Step, sIdx int, aCtx context.Context, doneC chan struct{}, startAt time.Time) {
+				defer close(doneC)
+				err := e.executeStep(aCtx, rt, ex.Server, st, sIdx)
+				durationMs := time.Since(startAt).Milliseconds()
+
+				if ctx.Err() != nil {
+					recordStep(model.StepEvent{
+						TaskID: ex.TaskID, StepID: st.ID, StepIndex: sIdx,
+						StepName: st.Name, Status: "canceled", DurationMs: durationMs, Message: "已取消",
+					})
+					rt.systemLog(st.ID, sIdx, "任务已被取消")
+					return
+				}
+				if err != nil && errors.Is(aCtx.Err(), context.Canceled) {
+					recordStep(model.StepEvent{
+						TaskID: ex.TaskID, StepID: st.ID, StepIndex: sIdx,
+						StepName: st.Name, Status: "success", DurationMs: durationMs, Message: "已在服务器触发执行",
+					})
+					rt.systemLog(st.ID, sIdx, "已结束本地脚本会话等待，服务器端任务继续运行")
+					return
+				}
+				if err != nil {
+					recordStep(model.StepEvent{
+						TaskID: ex.TaskID, StepID: st.ID, StepIndex: sIdx,
+						StepName: st.Name, Status: "failed", DurationMs: durationMs, Message: err.Error(),
+					})
+					rt.log("stderr", st.ID, sIdx, "步骤执行失败："+err.Error())
+					if st.ContinueOnError {
+						rt.systemLog(st.ID, sIdx, "已开启「失败后继续」，忽略该错误并继续日志观察")
+						return
+					}
+					setAsyncErr(fmt.Errorf("步骤「%s」失败：%s", st.Name, err.Error()))
+					rt.stopTail()
+					return
+				}
+				recordStep(model.StepEvent{
+					TaskID: ex.TaskID, StepID: st.ID, StepIndex: sIdx,
+					StepName: st.Name, Status: "success", DurationMs: durationMs,
+				})
+				rt.systemLog(st.ID, sIdx, "脚本执行完成，耗时 %s（与日志观察并行进行）", formatDuration(durationMs))
+			}(step, stepIndex, asyncStepCtx, doneCh, stepStart)
+
+			rt.systemLog(step.ID, stepIndex, "脚本已下发到服务器执行，无需等待脚本结束，立即进入下一步观察日志")
+			continue
+		}
 
 		stepStart := time.Now()
 		stepCtx, stepCancel := context.WithCancel(ctx)
@@ -430,9 +548,12 @@ func (e *Engine) Run(ctx context.Context, ex *Execution) (string, error) {
 			break
 		}
 
-		// 仅当前步骤被手动停止（用户点了“停止日志观察并完成部署”）：视为正常完成
+		// 仅当前步骤被手动停止（用户点了“停止日志观察并完成部署”）或并行重启脚本失败：视为当前步骤正常结束
 		if err != nil && step.Type == "tail_log" && wasStepCanceled {
 			msg := "手动停止日志观察"
+			if getAsyncErr() != nil {
+				msg = "重启脚本执行失败，提前结束日志观察"
+			}
 			recordStep(model.StepEvent{
 				TaskID: ex.TaskID, StepID: step.ID, StepIndex: stepIndex,
 				StepName: step.Name, Status: "success", DurationMs: durationMs, Message: msg,
@@ -464,10 +585,17 @@ func (e *Engine) Run(ctx context.Context, ex *Execution) (string, error) {
 		rt.systemLog(step.ID, stepIndex, "步骤完成，耗时 %s", formatDuration(durationMs))
 	}
 
+	// 收尾前等待并行重启脚本的本地执行状态落定（仍在后台运行的仅停止本地等待，不阻塞收尾）
+	stopAsyncLocalWait()
+
 	if finalStatus == "" {
 		if ctx.Err() != nil {
 			finalStatus = "canceled"
 			finalErrMsg = "任务已手动取消"
+		} else if aErr := getAsyncErr(); aErr != nil {
+			finalStatus = "failed"
+			finalErr = aErr
+			finalErrMsg = aErr.Error()
 		} else {
 			finalStatus = "success"
 		}

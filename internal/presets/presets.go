@@ -102,14 +102,17 @@ cd "${targetDir}"
 nohup java $JVM_OPTS -jar "$APP_JAR" $APP_OPTS >> "$LOG_FILE" 2>&1 < /dev/null &
 NEW_PID=$!
 echo "$NEW_PID" > "$PID_FILE"
-echo "已启动 PID=$NEW_PID，等待 8 秒检查存活状态..."
-sleep 8
-if kill -0 "$NEW_PID" 2>/dev/null; then
-  echo "SpringBoot 进程存活检查通过 (PID=$NEW_PID)"
-else
-  echo "应用启动后进程退出，请查看下方 tail 日志排查原因"
-  exit 1
-fi`, jvmOpts, appOpts)
+echo "已启动 PID=$NEW_PID，快速检查进程存活状态..."
+for i in 1 2 3 4; do
+  if ! kill -0 "$NEW_PID" 2>/dev/null; then
+    echo "应用启动后进程退出，请查看下方 tail 日志排查原因"
+    exit 1
+  fi
+  if [ "$i" -lt 4 ]; then
+    sleep 1
+  fi
+done
+echo "SpringBoot 进程存活检查通过 (PID=$NEW_PID)，立即进入日志观察"`, jvmOpts, appOpts)
 }
 
 // BuildSteps 根据预设类型生成默认有序步骤列表
